@@ -1,0 +1,130 @@
+<%- include('partials/head', { titulo: 'Frequencias' }) %>
+<%- include('partials/header', { menu: 'frequencias' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Relatorio</span>
+      <h1>Minhas frequencias</h1>
+      <div class="sub"><%= aluno.nome %> · matricula <%= aluno.matricula %></div>
+    </div>
+    <div>
+      <span class="tag <%= resumo.percentual >= 75 ? 'ok' : (resumo.percentual >= 50 ? 'info' : 'no') %>">
+        <%= resumo.percentual %>% de presenca
+      </span>
+    </div>
+  </div>
+
+  <section class="grid grid-4" style="margin-bottom:16px;">
+    <div class="card stat">
+      <div class="label">Aulas registradas</div>
+      <div class="value"><%= resumo.total %></div>
+      <div class="delta">desde o inicio da matricula</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Presencas</div>
+      <div class="value" style="color:var(--ok)"><%= resumo.presentes %></div>
+      <div class="delta">aulas comparecidas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Faltas</div>
+      <div class="value" style="color:var(--danger)"><%= resumo.faltas %></div>
+      <div class="delta">ausencias registradas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Ultimas 4 semanas</div>
+      <div class="value"><%= recentes %><small> / <%= meta %></small></div>
+      <div class="delta">aulas do plano cumpridas</div>
+    </div>
+  </section>
+
+  <section class="grid grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <h2>Evolucao por mes</h2>
+      <% if (mensal.length === 0) { %>
+        <p class="empty">Sem registros de presenca ainda.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th class="num">Aulas</th>
+                <th class="num">Presencas</th>
+                <th>Percentual</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% mensal.forEach(function (m) { %>
+                <tr>
+                  <td><%= m.mes %></td>
+                  <td class="num"><%= m.total %></td>
+                  <td class="num"><%= m.presentes %></td>
+                  <td style="min-width:160px;">
+                    <div class="progress <%= m.percentual < 50 ? 'low' : '' %>"><span style="width:<%= m.percentual %>%"></span></div>
+                    <span style="font-size:12px; color:var(--muted)"><%= m.percentual %>%</span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h2>Turmas matriculadas</h2>
+      <div class="list">
+        <% if (turmas.length === 0) { %>
+          <p class="empty">Nenhuma turma vinculada.</p>
+        <% } %>
+        <% turmas.forEach(function (t) { %>
+          <div class="list-item">
+            <div>
+              <div class="when"><%= t.modalidade %></div>
+              <div class="what"><%= t.professor %> · <%= t.inscritos %>/<%= t.capacidade %> alunos</div>
+            </div>
+            <div class="side"><span class="tag info"><%= t.dia_nome %> <%= t.hora_inicio %></span></div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Historico de presencas</h2>
+    <% if (historico.length === 0) { %>
+      <p class="empty">Nenhuma aula registrada ainda.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Horario</th>
+              <th>Modalidade</th>
+              <th>Professor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% historico.forEach(function (h) { %>
+              <tr>
+                <td><%= h.data %></td>
+                <td><%= h.hora %></td>
+                <td><%= h.modalidade %></td>
+                <td><%= h.professor %></td>
+                <td>
+                  <% if (h.presente) { %><span class="tag ok">Presente</span>
+                  <% } else { %><span class="tag no">Falta</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

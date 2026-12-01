@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171c24"/>
+      <stop offset="1" stop-color="#0a0d11"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c8f751" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#c8f751" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d3ff63"/>
+      <stop offset="1" stop-color="#8fc433"/>
+    </linearGradient>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".04"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <rect width="480" height="360" fill="url(#g)"/>
+  <circle cx="370" cy="70" r="190" fill="url(#glow)"/>
+
+  <g transform="translate(240 152)">
+    <path d="M0 -76c-16 0-28 12-28 27 0 20 28 39 28 39s28 -19 28 -39c0 -15-12-27-28-27z" fill="none" stroke="#98a2b3" stroke-width="7"/>
+    <path d="M-58 66c0 -32 26 -58 58 -58s58 26 58 58" fill="none" stroke="url(#lime)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-84 30h30l12-18 20 44 16-30h30" fill="none" stroke="#39414f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="28" y="46" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" letter-spacing="3.5" fill="#98a2b3">AREA 03</text>
+  <text x="28" y="316" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="-.5" fill="#eef2f7">FUNCIONAL</text>
+  <rect x="28" y="330" width="42" height="3" rx="1.5" fill="url(#lime)"/>
+</svg>

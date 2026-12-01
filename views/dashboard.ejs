@@ -1,0 +1,183 @@
+<%- include('partials/head', { titulo: 'Inicio' }) %>
+<%- include('partials/header', { menu: 'dashboard' }) %>
+
+<main class="shell">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Area do aluno</span>
+      <h1>Ola, <%= aluno.nome.split(' ')[0] %>.</h1>
+      <p>Este e o seu resumo de frequencia na MT GYM.</p>
+    </div>
+    <div class="hero-meta">
+      <div>
+        <span>Plano</span>
+        <strong><%= aluno.plano || 'Sem plano' %></strong>
+      </div>
+      <div>
+        <span>Matricula</span>
+        <strong><%= aluno.matricula %></strong>
+      </div>
+      <div>
+        <span>Aulas por semana</span>
+        <strong><%= aluno.aulas_semana || 3 %>x</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="quick-links">
+    <a class="quick-link" href="/mural">
+      <span class="quick-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="5" width="18" height="14" rx="3" />
+          <circle cx="9" cy="10" r="1.6" />
+          <path d="M4 17l5-5 4 4 3-3 4 4" />
+        </svg>
+      </span>
+      <span class="quick-copy">
+        <strong>Mural da comunidade</strong>
+        <small>Fotos e resultados da turma</small>
+      </span>
+      <span class="quick-arrow">&rsaquo;</span>
+    </a>
+    <a class="quick-link" href="/treino">
+      <span class="quick-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" />
+        </svg>
+      </span>
+      <span class="quick-copy">
+        <strong>Meu plano de treino</strong>
+        <small>Ficha completa por dia</small>
+      </span>
+      <span class="quick-arrow">&rsaquo;</span>
+    </a>
+    <a class="quick-link" href="/planos">
+      <span class="quick-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+      </span>
+      <span class="quick-copy">
+        <strong>Planos da academia</strong>
+        <small>Compare e conheca os beneficios</small>
+      </span>
+      <span class="quick-arrow">&rsaquo;</span>
+    </a>
+  </section>
+
+  <section class="grid grid-4" style="margin-bottom:16px;">
+    <div class="card stat">
+      <div class="label">Frequencia geral</div>
+      <div class="value"><%= resumo.percentual %><small>%</small></div>
+      <div class="delta"><%= resumo.presentes %> presencas de <%= resumo.total %> aulas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Presencas</div>
+      <div class="value"><%= resumo.presentes %></div>
+      <div class="delta">aulas confirmadas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Faltas</div>
+      <div class="value"><%= resumo.faltas %></div>
+      <div class="delta">ausencias registradas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Aderencia ao plano</div>
+      <div class="value"><%= aderencia %><small>%</small></div>
+      <div class="delta"><%= recentes %> de <%= meta %> aulas nas ultimas 4 semanas</div>
+    </div>
+  </section>
+
+  <section class="grid grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <h2>Frequencia mes a mes</h2>
+      <% if (mensal.length === 0) { %>
+        <p class="empty">Sem registros de presenca ainda.</p>
+      <% } else { %>
+        <div class="bars">
+          <% mensal.forEach(function (m) { %>
+            <div class="bar-col" title="<%= m.mes %>: <%= m.presentes %>/<%= m.total %>">
+              <div class="bar-pct"><%= m.percentual %>%</div>
+              <div class="bar-track">
+                <div class="bar <%= m.total === 0 ? 'zero' : '' %>" style="height:<%= Math.max(3, m.percentual) %>%"></div>
+              </div>
+              <div class="bar-cap"><%= m.mes.slice(5) %>/<%= m.mes.slice(2, 4) %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h2>Resumo do plano</h2>
+      <div class="donut-wrap">
+        <div class="donut" style="--p:<%= resumo.percentual %>">
+          <div class="donut-label">
+            <strong><%= resumo.percentual %>%</strong>
+            <span>presenca</span>
+          </div>
+        </div>
+        <div>
+          <p style="margin:0 0 10px;">Meta de <%= meta %> aulas por mes no plano <strong style="color:var(--text)"><%= aluno.plano || 'atual' %></strong>.</p>
+          <div class="progress <%= aderencia < 50 ? 'low' : '' %>"><span style="width:<%= aderencia %>%"></span></div>
+          <p style="margin:8px 0 0; font-size:12.5px;">Aderencia das ultimas 4 semanas: <strong style="color:var(--text)"><%= aderencia %>%</strong></p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:22px;">Suas turmas</h2>
+      <div class="list">
+        <% if (turmas.length === 0) { %>
+          <p class="empty">Nenhuma turma vinculada.</p>
+        <% } %>
+        <% turmas.forEach(function (t) { %>
+          <div class="list-item">
+            <div>
+              <div class="when"><%= t.modalidade %></div>
+              <div class="what"><%= t.professor %> · <%= t.inscritos %>/<%= t.capacidade %> alunos</div>
+            </div>
+            <div class="side">
+              <span class="tag info"><%= t.dia_nome %> <%= t.hora_inicio %></span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Proximas aulas</h2>
+    <% if (proximas.length === 0) { %>
+      <p class="empty">Nenhuma aula agendada para os proximos dias.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Horario</th>
+              <th>Modalidade</th>
+              <th>Professor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% proximas.forEach(function (a) { %>
+              <tr>
+                <td><%= a.data.split('-').reverse().join('/') %></td>
+                <td><%= a.hora_inicio %> - <%= a.hora_fim %></td>
+                <td><%= a.modalidade %></td>
+                <td><%= a.professor %></td>
+                <td>
+                  <% if (a.hoje) { %><span class="tag info">Hoje</span>
+                  <% } else { %><span class="tag muted">Confirmada</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

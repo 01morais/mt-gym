@@ -1,0 +1,14 @@
+node_modules/
+.env
+npm-debug.log*
+*.log
+.DS_Store
+
+# Fotos enviadas pelos alunos (as imagens de exemplo sao versionadas)
+public/uploads/*
+!public/uploads/seed/
+!public/uploads/seed/**
+
+# Segredos operacionais locais
+CREDENCIAIS.local.md
+*.tar.gz

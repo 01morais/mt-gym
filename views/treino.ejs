@@ -1,0 +1,134 @@
+<%- include('partials/head', { titulo: 'Meu treino' }) %>
+<%- include('partials/header', { menu: 'treino' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Ficha de treino</span>
+      <h1>Meu plano de treinos</h1>
+      <div class="sub">Organizado por dia, com series, repeticoes e descanso.</div>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/mural">Mural</a>
+      <a class="btn" href="/frequencias">Minha frequencia</a>
+      <% if (treino) { %>
+        <button class="btn btn-primary" type="button" onclick="window.print()">Imprimir ficha</button>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (typeof erro !== 'undefined' && erro) { %>
+    <div class="alert error"><%= erro %></div>
+  <% } %>
+
+  <% if (!treino) { %>
+    <section class="card community-empty">
+      <h3>Nenhum plano de treino ativo</h3>
+      <p>A academia ainda nao montou a sua ficha. Fale com um professor para liberar o plano.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/aulas">Ver minhas aulas</a>
+        <a class="btn" href="/mural">Ir para o mural</a>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="hero workout-hero">
+      <div>
+        <span class="eyebrow">Plano ativo</span>
+        <h1><%= treino.nome %></h1>
+        <p><%= treino.objetivo || 'Treino personalizado' %> &middot; nivel <%= treino.nivel || 'livre' %></p>
+      </div>
+      <div class="hero-meta">
+        <div>
+          <span>Dias por semana</span>
+          <strong><%= dias.length %>x</strong>
+        </div>
+        <div>
+          <span>Exercicios</span>
+          <strong><%= totalExercicios %></strong>
+        </div>
+        <div>
+          <span>Montado em</span>
+          <strong><%= treino.criado %></strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="workout-layout">
+      <div class="workout-days">
+        <% dias.forEach(function (dia) { %>
+          <section class="card day-block">
+            <header class="day-head">
+              <div>
+                <h2><%= dia.dia %></h2>
+                <span class="hint"><%= dia.exercicios.length %> exercicios</span>
+              </div>
+              <span class="tag info"><%= dia.dia %></span>
+            </header>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Exercicio</th>
+                    <th class="num">Series</th>
+                    <th class="num">Repeticoes</th>
+                    <th class="num">Descanso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% dia.exercicios.forEach(function (ex) { %>
+                    <tr>
+                      <td><strong><%= ex.exercicio %></strong></td>
+                      <td class="num"><%= ex.series || '-' %></td>
+                      <td class="num"><%= ex.repeticoes || '-' %></td>
+                      <td class="num"><%= ex.descanso || '-' %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% }) %>
+      </div>
+
+      <aside class="workout-side">
+        <div class="card">
+          <h2>Orientacoes</h2>
+          <p><%= treino.observacoes || 'Mantenha a tecnica antes de aumentar a carga e avise o professor em caso de dor.' %></p>
+        </div>
+
+        <div class="card">
+          <h2>Como usar</h2>
+          <div class="list">
+            <div class="list-item">
+              <div>
+                <div class="when">Aquecimento</div>
+                <div class="what">8 a 10 minutos antes de cada sessao</div>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="when">Carga</div>
+                <div class="what">Aumente quando concluir as reps com tecnica</div>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="when">Registro</div>
+                <div class="what">A chamada da turma alimenta sua frequencia</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card side-note">
+          <h2>Compartilhe</h2>
+          <p>Fotografe o treino do dia e poste no mural da comunidade.</p>
+          <a class="btn btn-primary btn-sm" href="/mural">Abrir mural</a>
+        </div>
+      </aside>
+    </div>
+  <% } %>
+</main>
+
+<%- include('partials/foot') %>

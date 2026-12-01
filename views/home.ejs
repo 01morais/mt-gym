@@ -1,0 +1,241 @@
+<%- include('partials/head', { titulo: 'Treino, constancia e comunidade' }) %>
+<%- include('partials/header-public', { menu: 'home' }) %>
+
+<main class="site">
+  <section class="site-hero">
+    <div class="site-hero-copy">
+      <span class="eyebrow">Academia &middot; treino e comunidade</span>
+      <h1>Constancia que aparece <span>no espelho</span> e nos dados.</h1>
+      <p>
+        Musculacao, aulas coletivas e acompanhamento de verdade. Aqui o aluno treina,
+        registra a frequencia, segue o plano e compartilha a evolucao com a comunidade.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/planos">Conhecer os planos</a>
+        <a class="btn" href="/login">Entrar na area do aluno</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <strong data-count="<%= numeros.alunos %>"><%= numeros.alunos %></strong>
+          <span>alunos ativos</span>
+        </div>
+        <div>
+          <strong data-count="<%= numeros.turmas %>"><%= numeros.turmas %></strong>
+          <span>turmas na grade</span>
+        </div>
+        <div>
+          <strong data-count="<%= numeros.modalidades %>"><%= numeros.modalidades %></strong>
+          <span>modalidades</span>
+        </div>
+        <div>
+          <strong data-count="<%= numeros.checkins %>"><%= numeros.checkins %></strong>
+          <span>check-ins registrados</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-hero-art">
+      <div class="art-frame">
+        <img src="/img/hero-gym.svg" alt="Ilustracao da area de treino da MT GYM" />
+      </div>
+      <div class="float-card float-a">
+        <span class="float-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 17l5-6 4 4 4-6 5 6" />
+          </svg>
+        </span>
+        <div>
+          <strong>Frequencia em dia</strong>
+          <small>acompanhe cada presenca</small>
+        </div>
+      </div>
+      <div class="float-card float-b">
+        <span class="float-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <strong>Plano de treino</strong>
+          <small>ficha organizada por dia</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="academia">
+    <div class="section-head">
+      <span class="eyebrow">A academia</span>
+      <h2>Estrutura pensada para treinar bem</h2>
+      <p>Ambientes integrados, equipamentos para todos os niveis e uma equipe que acompanha de perto.</p>
+    </div>
+
+    <div class="area-grid">
+      <article class="area-card">
+        <img src="/img/area-musculacao.svg" alt="Area de musculacao" loading="lazy" />
+        <div class="area-body">
+          <h3>Musculacao</h3>
+          <p>Barras, halteres, maquinas e area livre para treino de forca.</p>
+        </div>
+      </article>
+      <article class="area-card">
+        <img src="/img/area-cardio.svg" alt="Area de cardio" loading="lazy" />
+        <div class="area-body">
+          <h3>Cardio</h3>
+          <p>Esteiras, bikes e transport para aquecimento e condicionamento.</p>
+        </div>
+      </article>
+      <article class="area-card">
+        <img src="/img/area-funcional.svg" alt="Area funcional" loading="lazy" />
+        <div class="area-body">
+          <h3>Funcional</h3>
+          <p>Espaco para Cross Training, circuitos e treino com peso corporal.</p>
+        </div>
+      </article>
+      <article class="area-card">
+        <img src="/img/area-coletivas.svg" alt="Sala de aulas coletivas" loading="lazy" />
+        <div class="area-body">
+          <h3>Coletivas</h3>
+          <p>Sala climatizada para Yoga, Spinning e aulas em grupo.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="modalidades">
+    <div class="section-head">
+      <span class="eyebrow">Modalidades</span>
+      <h2>Escolha o seu jeito de treinar</h2>
+      <p>Da forca a mobilidade: a grade combina aulas guiadas e treino livre.</p>
+    </div>
+
+    <div class="chips">
+      <% if (modalidades.length === 0) { %>
+        <span class="chip">Grade em atualizacao</span>
+      <% } %>
+      <% modalidades.forEach(function (m) { %>
+        <span class="chip">
+          <strong><%= m.nome %></strong>
+          <small><%= m.turmas %> turmas</small>
+        </span>
+      <% }) %>
+    </div>
+
+    <div class="section-split">
+      <div class="card soft-card">
+        <h3>Treino com acompanhamento</h3>
+        <p>O professor monta a ficha, explica a execucao e ajusta as cargas conforme a sua evolucao.</p>
+      </div>
+      <div class="card soft-card">
+        <h3>Frequencia transparente</h3>
+        <p>No painel do aluno ficam o historico, o percentual de presenca e a aderencia ao plano.</p>
+      </div>
+      <div class="card soft-card">
+        <h3>Comunidade ativa</h3>
+        <p>O mural reune fotos, resultados e comentarios de quem treina junto com voce.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="planos">
+    <div class="section-head section-head-row">
+      <div>
+        <span class="eyebrow">Planos</span>
+        <h2>Um plano para cada rotina</h2>
+        <p>Sem taxa de matricula e sem fidelidade. Escolha pela quantidade de aulas por semana.</p>
+      </div>
+      <a class="btn btn-ghost" href="/planos">Comparar planos</a>
+    </div>
+
+    <% if (planos.length === 0) { %>
+      <div class="card"><p class="empty">Planos em atualizacao. Fale com a recepcao.</p></div>
+    <% } else { %>
+      <div class="price-grid">
+        <% planos.slice(0, 3).forEach(function (plano, indice) { %>
+          <article class="price-card <%= indice === 1 ? 'featured' : '' %>">
+            <% if (indice === 1) { %><span class="badge">Mais escolhido</span><% } %>
+            <h3><%= plano.nome %></h3>
+            <div class="price-value"><small>R$</small> <%= plano.valor_mensal.toFixed(2).replace('.', ',') %><span>/mes</span></div>
+            <p class="price-sub"><%= plano.aulas_semana %> aulas por semana</p>
+            <ul class="price-list">
+              <% plano.beneficios.forEach(function (b) { %>
+                <li><%= b %></li>
+              <% }) %>
+            </ul>
+            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/planos">Ver detalhes</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section" id="comunidade">
+    <div class="section-head section-head-row">
+      <div>
+        <span class="eyebrow">Comunidade</span>
+        <h2>Resultado tambem se compartilha</h2>
+        <p>Um mural interno para os alunos postarem fotos, metas e conquistas do dia a dia.</p>
+      </div>
+      <a class="btn btn-ghost" href="/login">Entrar para participar</a>
+    </div>
+
+    <% if (posts.length === 0) { %>
+      <div class="card community-empty">
+        <h3>O mural esta esperando a sua primeira foto</h3>
+        <p>Entre na area do aluno para publicar e interagir com a turma.</p>
+      </div>
+    <% } else { %>
+      <div class="community-grid">
+        <% posts.forEach(function (post) { %>
+          <article class="community-post">
+            <img src="<%= post.imagem %>" alt="Publicacao de <%= post.autor %>" loading="lazy" />
+            <div class="community-body">
+              <span class="community-author"><%= post.autor %></span>
+              <p><%= post.legenda || 'Novo treino registrado.' %></p>
+              <small><%= post.data %></small>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Do primeiro contato ao primeiro check-in</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Escolha o plano</h3>
+        <p>Compare a quantidade de aulas semanais e o valor mensal.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>Receba seu acesso</h3>
+        <p>A academia cria o cadastro e libera o login da area do aluno.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>Treine e acompanhe</h3>
+        <p>Frequencia, ficha de treino e mural ficam disponiveis no painel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <span class="eyebrow">Bora comecar</span>
+      <h2>O proximo treino pode ser o que muda o seu mes.</h2>
+      <p>Fale com a academia, escolha o plano e receba o acesso ao painel.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="/planos">Ver planos</a>
+      <a class="btn" href="/login">Ja sou aluno</a>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

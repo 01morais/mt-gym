@@ -1,0 +1,65 @@
+<%- include('partials/head', { titulo: 'Aulas' }) %>
+<%- include('partials/header', { menu: 'aulas' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Grade</span>
+      <h1>Minhas aulas</h1>
+      <div class="sub">Quadro semanal das turmas em que voce esta matriculado.</div>
+    </div>
+  </div>
+
+  <section class="card" style="margin-bottom:16px;">
+    <h2>Quadro semanal</h2>
+    <div class="week">
+      <% grade.forEach(function (d) { %>
+        <div class="day-col">
+          <h3><%= d.nome %></h3>
+          <% if (d.turmas.length === 0) { %>
+            <div class="empty" style="font-size:11.5px; padding:0;">Sem aula</div>
+          <% } %>
+          <% d.turmas.forEach(function (t) { %>
+            <div class="slot">
+              <strong><%= t.modalidade %></strong>
+              <span><%= t.hora_inicio %> - <%= t.hora_fim %></span><br />
+              <span><%= t.professor %></span>
+            </div>
+          <% }) %>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Agenda das proximas aulas</h2>
+    <% if (proximas.length === 0) { %>
+      <p class="empty">Nenhuma aula agendada.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Horario</th>
+              <th>Modalidade</th>
+              <th>Professor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% proximas.forEach(function (a) { %>
+              <tr>
+                <td><%= a.data.split('-').reverse().join('/') %><% if (a.hoje) { %> <span class="tag info">Hoje</span><% } %></td>
+                <td><%= a.hora_inicio %> - <%= a.hora_fim %></td>
+                <td><%= a.modalidade %></td>
+                <td><%= a.professor %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

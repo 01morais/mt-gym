@@ -1,0 +1,30 @@
+<header class="topbar topbar-public">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="MT GYM - inicio">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">MT <strong>GYM</strong></span>
+    </a>
+
+    <nav class="topnav" id="menu-publico">
+      <a href="/#academia">A academia</a>
+      <a href="/#modalidades">Modalidades</a>
+      <a href="/planos" class="<%= typeof menu !== 'undefined' && menu === 'planos' ? 'on' : '' %>">Planos</a>
+      <a href="/#comunidade">Comunidade</a>
+    </nav>
+
+    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-controls="menu-publico" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+
+    <div class="public-actions">
+      <% if (usuario) { %>
+        <a class="btn btn-primary btn-sm" href="<%= usuario.papel === 'admin' ? '/admin' : '/dashboard' %>">Meu painel</a>
+      <% } else { %>
+        <a class="btn btn-ghost btn-sm" href="/login">Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/planos">Matricular</a>
+      <% } %>
+    </div>
+  </div>
+</header>

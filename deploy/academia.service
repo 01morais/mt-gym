@@ -1,0 +1,29 @@
+# /etc/systemd/system/academia.service
+# VM 03 - servidor de aplicacao (Node.js rodando direto no Ubuntu 24.04)
+#
+# Instale com:
+#   sudo cp deploy/academia.service /etc/systemd/system/academia.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now academia
+#   sudo systemctl status academia
+
+[Unit]
+Description=MT GYM - aplicacao Node.js
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=academia
+Group=academia
+WorkingDirectory=/opt/academia
+EnvironmentFile=/opt/academia/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+SyslogIdentifier=academia
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

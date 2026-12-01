@@ -1,0 +1,12 @@
+<%- include('partials/head', { titulo: titulo }) %>
+<%- include('partials/header', { menu: '' }) %>
+
+<main class="shell">
+  <section class="card" style="max-width:560px; margin:40px auto; text-align:center;">
+    <h1 style="font-size:24px;"><%= titulo %></h1>
+    <p style="margin:12px 0 22px;"><%= mensagem %></p>
+    <a class="btn btn-primary" href="<%= usuario && usuario.papel === 'admin' ? '/admin' : '/dashboard' %>">Voltar ao inicio</a>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

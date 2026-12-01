@@ -1,0 +1,71 @@
+<%- include('../partials/head', { titulo: aluno.nome }) %>
+<%- include('../partials/header', { menu: 'alunos' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Aluno</span>
+      <h1><%= aluno.nome %></h1>
+      <div class="sub"><%= aluno.email %> · matricula <%= aluno.matricula %><%= aluno.telefone ? ' · ' + aluno.telefone : '' %></div>
+    </div>
+    <a class="btn" href="/admin">&larr; Voltar</a>
+  </div>
+
+  <section class="grid grid-4" style="margin-bottom:16px;">
+    <div class="card stat">
+      <div class="label">Frequencia</div>
+      <div class="value"><%= percentual %><small>%</small></div>
+      <div class="delta"><%= presentes %> de <%= total %> aulas</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Presencas</div>
+      <div class="value" style="color:var(--ok)"><%= presentes %></div>
+    </div>
+    <div class="card stat">
+      <div class="label">Faltas</div>
+      <div class="value" style="color:var(--danger)"><%= total - presentes %></div>
+    </div>
+    <div class="card stat">
+      <div class="label">Plano</div>
+      <div class="value" style="font-size:22px;"><%= aluno.plano || '-' %></div>
+      <div class="delta"><%= aluno.aulas_semana || 0 %> aulas por semana</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Historico recente</h2>
+    <% if (historico.length === 0) { %>
+      <p class="empty">Sem aulas registradas.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Horario</th>
+              <th>Modalidade</th>
+              <th>Professor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% historico.forEach(function (h) { %>
+              <tr>
+                <td><%= h.data %></td>
+                <td><%= h.hora %></td>
+                <td><%= h.modalidade %></td>
+                <td><%= h.professor %></td>
+                <td>
+                  <% if (h.presente) { %><span class="tag ok">Presente</span>
+                  <% } else { %><span class="tag no">Falta</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

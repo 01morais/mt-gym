@@ -1,0 +1,30 @@
+{
+  "name": "academia-frequencia",
+  "version": "1.0.0",
+  "description": "Sistema basico da MT GYM com area do aluno (frequencias) para o projeto de Redes e Cloud",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:local": "node src/server-local.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node tests/integration.js",
+    "test:views": "node tests/render-check.js",
+    "db:migrate": "node scripts/migrar.js",
+    "firewall": "powershell -ExecutionPolicy Bypass -File scripts\\windows-firewall.ps1",
+    "db:init": "mysql -u gym_user -p -h 127.0.0.1 academia < sql/schema.sql"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.0",
+    "multer": "^2.0.0",
+    "mysql2": "^3.11.0"
+  }
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#182029"/>
+      <stop offset="1" stop-color="#090c10"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8fc433"/>
+      <stop offset="1" stop-color="#d3ff63"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c8f751" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#c8f751" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <circle cx="660" cy="80" r="260" fill="url(#glow)"/>
+
+  <text x="52" y="66" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" letter-spacing="6" fill="#98a2b3">MT GYM / COMUNIDADE</text>
+
+  <text x="52" y="170" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="96" font-weight="850" letter-spacing="-4" fill="#eef2f7">22</text>
+  <text x="210" y="170" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="700" fill="#c8f751">TREINOS</text>
+  <text x="52" y="212" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" fill="#98a2b3">no primeiro mes de foco</text>
+
+  <g transform="translate(52 300)">
+    <g fill="url(#lime)">
+      <rect x="0" y="120" width="52" height="100" rx="8"/>
+      <rect x="76" y="90" width="52" height="130" rx="8"/>
+      <rect x="152" y="54" width="52" height="166" rx="8"/>
+      <rect x="228" y="74" width="52" height="146" rx="8"/>
+      <rect x="304" y="18" width="52" height="202" rx="8"/>
+      <rect x="380" y="40" width="52" height="180" rx="8"/>
+      <rect x="456" y="0" width="52" height="220" rx="8"/>
+    </g>
+    <g fill="#6b7686" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12">
+      <text x="14" y="242">S1</text><text x="90" y="242">S2</text><text x="166" y="242">S3</text>
+      <text x="242" y="242">S4</text><text x="318" y="242">S5</text><text x="394" y="242">S6</text>
+      <text x="470" y="242">S7</text>
+    </g>
+  </g>
+
+  <path d="M52 520H748" stroke="#ffffff" stroke-opacity=".1"/>
+  <text x="52" y="556" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" fill="#98a2b3">Constancia registrada no painel da MT GYM.</text>
+  <text x="600" y="556" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#c8f751">#BORA</text>
+</svg>

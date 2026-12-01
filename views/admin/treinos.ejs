@@ -1,0 +1,83 @@
+<%- include('../partials/head', { titulo: 'Planos de treino' }) %>
+<%- include('../partials/header', { menu: 'treinos' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Administracao</span>
+      <h1>Planos de treino</h1>
+      <div class="sub">Gere a ficha padrao para alunos que ainda nao possuem plano ativo.</div>
+    </div>
+    <a class="btn btn-ghost" href="/admin">Voltar aos alunos</a>
+  </div>
+
+  <% if (aviso) { %><div class="alert info"><%= aviso %></div><% } %>
+  <% if (erro) { %><div class="alert error"><%= erro %></div><% } %>
+
+  <section class="card">
+    <h2>Alunos e fichas</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Matricula</th>
+            <th>Plano</th>
+            <th>Situacao da ficha</th>
+            <th class="num">Exercicios</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% alunos.forEach(function (a) { %>
+            <tr>
+              <td><strong><%= a.nome %></strong></td>
+              <td><%= a.matricula %></td>
+              <td><%= a.plano || '-' %></td>
+              <td>
+                <% if (a.planos > 0) { %>
+                  <span class="tag ok">Plano ativo</span>
+                <% } else { %>
+                  <span class="tag no">Sem plano</span>
+                <% } %>
+              </td>
+              <td class="num"><%= a.exercicios %></td>
+              <td class="num">
+                <% if (a.planos > 0) { %>
+                  <a class="btn btn-sm btn-ghost" href="/admin/alunos/<%= a.id %>">Ver aluno</a>
+                <% } else { %>
+                  <form action="/admin/treinos/<%= a.id %>/gerar" method="post">
+                    <button class="btn btn-sm btn-primary" type="submit">Gerar plano padrao</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (alunos.length === 0) { %>
+            <tr><td colspan="6" class="empty">Nenhum aluno cadastrado.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px;">
+    <h2>Modelo aplicado</h2>
+    <div class="section-split">
+      <div class="soft-card">
+        <h3>Full Body - 4 dias</h3>
+        <p>Segunda (peito e triceps), terca (costas e biceps), quinta (pernas) e sexta (posterior e ombros).</p>
+      </div>
+      <div class="soft-card">
+        <h3>16 exercicios</h3>
+        <p>Series, repeticoes e descanso definidos. O aluno ve a ficha em "Meu treino".</p>
+      </div>
+      <div class="soft-card">
+        <h3>Personalizacao</h3>
+        <p>Depois de gerar, a ficha pode ser ajustada diretamente no banco ou por uma proxima tela de edicao.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

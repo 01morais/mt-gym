@@ -1,0 +1,98 @@
+<%- include('../partials/head', { titulo: 'Chamada' }) %>
+<%- include('../partials/header', { menu: 'presencas' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Operacao</span>
+      <h1>Chamada</h1>
+      <div class="sub">Selecione a data, escolha a aula e marque a presenca dos alunos.</div>
+    </div>
+    <form action="/admin/presencas" method="get" class="check-row" style="border:none; padding:0; gap:8px;">
+      <input type="date" name="data" value="<%= data %>" />
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+  </div>
+
+  <section class="card" style="margin-bottom:16px;">
+    <h2>Aulas em <%= data.split('-').reverse().join('/') %></h2>
+    <% if (aulas.length === 0) { %>
+      <p class="empty">Nenhuma aula agendada nesta data.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horario</th>
+              <th>Modalidade</th>
+              <th>Professor</th>
+              <th class="num">Inscritos</th>
+              <th class="num">Presentes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% aulas.forEach(function (a) { %>
+              <tr>
+                <td><%= a.hora_inicio %> - <%= a.hora_fim %></td>
+                <td><%= a.modalidade %></td>
+                <td><%= a.professor %></td>
+                <td class="num"><%= a.inscritos %></td>
+                <td class="num"><%= a.presentes %></td>
+                <td class="num">
+                  <a class="btn btn-sm <%= detalhe && detalhe.aula.id === a.id ? 'btn-primary' : '' %>"
+                     href="/admin/presencas?data=<%= data %>&aula=<%= a.id %>">Abrir</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <% if (detalhe) { %>
+    <section class="card">
+      <h2>
+        <%= detalhe.aula.modalidade %> ·
+        <%= detalhe.aula.hora_inicio %> ·
+        <%= detalhe.aula.data.split('-').reverse().join('/') %>
+        <span style="font-weight:400; color:var(--muted); font-size:13px;">(prof. <%= detalhe.aula.professor %>)</span>
+      </h2>
+
+      <% if (detalhe.alunos.length === 0) { %>
+        <p class="empty">Nenhum aluno matriculado nesta turma.</p>
+      <% } else { %>
+        <% detalhe.alunos.forEach(function (a) { %>
+          <div class="check-row">
+            <div>
+              <strong><%= a.nome %></strong>
+              <span style="color:var(--muted); font-size:12px;"> · <%= a.matricula %></span>
+              <% if (a.registrado) { %>
+                <span class="tag <%= a.presente ? 'ok' : 'no' %>" style="margin-left:8px;"><%= a.presente ? 'Presente' : 'Falta' %></span>
+              <% } else { %>
+                <span class="tag muted" style="margin-left:8px;">Sem registro</span>
+              <% } %>
+            </div>
+            <form action="/admin/presencas" method="post">
+              <input type="hidden" name="aula_id" value="<%= detalhe.aula.id %>" />
+              <input type="hidden" name="aluno_id" value="<%= a.id %>" />
+              <input type="hidden" name="data" value="<%= detalhe.aula.data %>" />
+              <input type="hidden" name="presente" value="1" />
+              <button class="btn btn-sm btn-primary" type="submit">Presente</button>
+            </form>
+            <form action="/admin/presencas" method="post">
+              <input type="hidden" name="aula_id" value="<%= detalhe.aula.id %>" />
+              <input type="hidden" name="aluno_id" value="<%= a.id %>" />
+              <input type="hidden" name="data" value="<%= detalhe.aula.data %>" />
+              <input type="hidden" name="presente" value="0" />
+              <button class="btn btn-sm" type="submit">Falta</button>
+            </form>
+          </div>
+        <% }) %>
+      <% } %>
+    </section>
+  <% } %>
+</main>
+
+<%- include('../partials/foot') %>

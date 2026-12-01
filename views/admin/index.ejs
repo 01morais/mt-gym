@@ -1,0 +1,79 @@
+<%- include('../partials/head', { titulo: 'Administracao' }) %>
+<%- include('../partials/header', { menu: 'alunos' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Painel</span>
+      <h1>Alunos da MT GYM</h1>
+      <div class="sub">Frequencia consolidada de cada aluno matriculado.</div>
+    </div>
+    <a class="btn" href="/admin/presencas">Fazer chamada de hoje</a>
+  </div>
+
+  <section class="grid grid-4" style="margin-bottom:16px;">
+    <div class="card stat">
+      <div class="label">Alunos ativos</div>
+      <div class="value"><%= stats.alunos_ativos %></div>
+      <div class="delta">matriculados</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Turmas</div>
+      <div class="value"><%= stats.turmas %></div>
+      <div class="delta">na grade semanal</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Aulas hoje</div>
+      <div class="value"><%= stats.aulas_hoje %></div>
+      <div class="delta">ocorrencias do dia</div>
+    </div>
+    <div class="card stat">
+      <div class="label">Check-ins hoje</div>
+      <div class="value"><%= stats.checkins_hoje %></div>
+      <div class="delta">presencas registradas</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Frequencia por aluno</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Matricula</th>
+            <th>Plano</th>
+            <th class="num">Aulas</th>
+            <th class="num">Presencas</th>
+            <th style="min-width:150px;">Frequencia</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% alunos.forEach(function (a) { %>
+            <tr>
+              <td>
+                <strong><%= a.nome %></strong><br />
+                <span style="font-size:12px; color:var(--muted)"><%= a.email %></span>
+              </td>
+              <td><%= a.matricula %></td>
+              <td><%= a.plano || '-' %></td>
+              <td class="num"><%= a.total %></td>
+              <td class="num"><%= a.presentes %></td>
+              <td>
+                <div class="progress <%= Number(a.percentual) < 50 ? 'low' : '' %>"><span style="width:<%= a.percentual %>%"></span></div>
+                <span style="font-size:12px; color:var(--muted)"><%= a.percentual %>%</span>
+              </td>
+              <td class="num"><a class="btn btn-sm" href="/admin/alunos/<%= a.id %>">Ver</a></td>
+            </tr>
+          <% }) %>
+          <% if (alunos.length === 0) { %>
+            <tr><td colspan="7" class="empty">Nenhum aluno cadastrado.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>

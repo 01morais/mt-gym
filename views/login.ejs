@@ -1,0 +1,66 @@
+<%- include('partials/head', { titulo: 'Entrar' }) %>
+<main class="login-page">
+  <section class="brand-panel">
+    <a class="brand" href="/" aria-label="MT GYM">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">MT <strong>GYM</strong></span>
+    </a>
+
+    <div>
+      <span class="eyebrow">Area de treino</span>
+      <h2>Treine com constancia.<br /><em>A gente mede o resto.</em></h2>
+      <p style="margin-top:16px;">Acompanhe suas presencas, siga a ficha de treino e compartilhe resultados com a comunidade da academia.</p>
+    </div>
+
+    <div class="pill-list">
+      <div class="pill-item">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 4 4-6 5 6" /></svg></i>
+        Frequencia atualizada a cada chamada
+      </div>
+      <div class="pill-item">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" /></svg></i>
+        Ficha de treino organizada por dia
+      </div>
+      <div class="pill-item">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg></i>
+        Mural com fotos e resultados dos alunos
+      </div>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark">M</span>
+        <span class="brand-name">MT <strong>GYM</strong></span>
+      </div>
+
+      <h1>Area do aluno</h1>
+      <p>Entre com seu e-mail para acompanhar suas frequencias, treinos e aulas.</p>
+
+      <% if (erro) { %><div class="alert error"><%= erro %></div><% } %>
+      <% if (aviso) { %><div class="alert info"><%= aviso %></div><% } %>
+
+      <form action="/login" method="post" autocomplete="on">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" name="email" value="<%= email %>" placeholder="voce@exemplo.com" required autofocus />
+        </div>
+        <div class="field">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" name="senha" placeholder="Sua senha" required />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;">Entrar</button>
+      </form>
+
+      <div class="demo-box">
+        <strong style="color:var(--text);">Contas de teste</strong><br />
+        Aluno: <code>aluno@academia.local</code> / <code>academia123</code><br />
+        Admin: <code>admin@academia.local</code> / <code>academia123</code>
+      </div>
+
+      <a class="login-back" href="/">&larr; Voltar ao site da academia</a>
+    </div>
+  </section>
+</main>
+<%- include('partials/foot') %>

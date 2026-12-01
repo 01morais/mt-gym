@@ -1,0 +1,172 @@
+<%- include('partials/head', { titulo: 'Planos e modalidades' }) %>
+<%- include('partials/header-public', { menu: 'planos' }) %>
+
+<main class="site">
+  <section class="page-hero">
+    <span class="eyebrow">Planos</span>
+    <h1>Invista na sua <span>constancia</span>.</h1>
+    <p>Valores claros, sem fidelidade e com acesso ao painel do aluno desde o primeiro dia.</p>
+  </section>
+
+  <section class="section section-tight">
+    <% if (planos.length === 0) { %>
+      <div class="card"><p class="empty">Nenhum plano cadastrado. Fale com a recepcao da MT GYM.</p></div>
+    <% } else { %>
+      <div class="price-grid">
+        <% planos.forEach(function (plano, indice) { %>
+          <article class="price-card <%= indice === 1 ? 'featured' : '' %>">
+            <% if (indice === 1) { %><span class="badge">Mais escolhido</span><% } %>
+            <h3><%= plano.nome %></h3>
+            <div class="price-value"><small>R$</small> <%= plano.valor_mensal.toFixed(2).replace('.', ',') %><span>/mes</span></div>
+            <p class="price-sub"><%= plano.aulas_semana %> aulas por semana</p>
+            <ul class="price-list">
+              <% plano.beneficios.forEach(function (b) { %>
+                <li><%= b %></li>
+              <% }) %>
+            </ul>
+            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/login?aviso=<%= encodeURIComponent('Fale com a recepcao para concluir a matricula no plano ' + plano.nome + '.') %>">Quero este plano</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="eyebrow">Comparativo</span>
+      <h2>O que muda entre os planos</h2>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Beneficio</th>
+              <% planos.forEach(function (plano) { %><th class="num"><%= plano.nome %></th><% }) %>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aulas por semana</td>
+              <% planos.forEach(function (plano) { %><td class="num"><%= plano.aulas_semana %></td><% }) %>
+            </tr>
+            <tr>
+              <td>Valor mensal</td>
+              <% planos.forEach(function (plano) { %><td class="num">R$ <%= plano.valor_mensal.toFixed(2).replace('.', ',') %></td><% }) %>
+            </tr>
+            <tr>
+              <td>Musculacao e cardio</td>
+              <% planos.forEach(function () { %><td class="num yes">Incluido</td><% }) %>
+            </tr>
+            <tr>
+              <td>Aulas coletivas</td>
+              <% planos.forEach(function (plano) { %><td class="num <%= plano.aulas_semana >= 5 ? 'yes' : 'no' %>"><%= plano.aulas_semana >= 5 ? 'Incluido' : 'Nao incluso' %></td><% }) %>
+            </tr>
+            <tr>
+              <td>Acesso livre a todas as turmas</td>
+              <% planos.forEach(function (plano) { %><td class="num <%= plano.aulas_semana >= 7 ? 'yes' : 'no' %>"><%= plano.aulas_semana >= 7 ? 'Incluido' : 'Nao incluso' %></td><% }) %>
+            </tr>
+            <tr>
+              <td>Painel de frequencia e mural</td>
+              <% planos.forEach(function () { %><td class="num yes">Incluido</td><% }) %>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="modalidades">
+    <div class="section-head">
+      <span class="eyebrow">Modalidades</span>
+      <h2>O que voce encontra na grade</h2>
+    </div>
+    <div class="chips">
+      <% modalidades.forEach(function (m) { %>
+        <span class="chip">
+          <strong><%= m.nome %></strong>
+          <small><%= m.descricao || (m.turmas + ' turmas') %></small>
+        </span>
+      <% }) %>
+      <% if (modalidades.length === 0) { %><span class="chip">Grade em atualizacao</span><% } %>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="eyebrow">Grade semanal</span>
+      <h2>Horarios das turmas</h2>
+      <p>Turmas sujeitas a lotacao. A chamada e registrada pelo professor no painel.</p>
+    </div>
+
+    <% if (grade.length === 0) { %>
+      <div class="card"><p class="empty">Grade em atualizacao.</p></div>
+    <% } else { %>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dia</th>
+                <th>Horario</th>
+                <th>Modalidade</th>
+                <th>Professor</th>
+                <th class="num">Vagas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% grade.forEach(function (t) { %>
+                <tr>
+                  <td><%= t.dia_nome %></td>
+                  <td><%= t.hora_inicio %> - <%= t.hora_fim %></td>
+                  <td><%= t.modalidade %></td>
+                  <td><%= t.professor %></td>
+                  <td class="num"><%= t.capacidade %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="eyebrow">Duvidas</span>
+      <h2>Perguntas frequentes</h2>
+    </div>
+    <div class="faq">
+      <details class="faq-item" open>
+        <summary>Existe taxa de matricula ou fidelidade?</summary>
+        <p>Nao. O plano e mensal e pode ser ajustado conforme a sua rotina.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Como recebo o acesso ao painel?</summary>
+        <p>A academia cria o seu cadastro e entrega o e-mail e a senha inicial. No painel voce acompanha frequencia, ficha de treino e o mural.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Posso mudar de plano depois?</summary>
+        <p>Sim. Basta falar com a recepcao para ajustar a quantidade de aulas semanais.</p>
+      </details>
+      <details class="faq-item">
+        <summary>O que e o mural da comunidade?</summary>
+        <p>Um espaco interno, visivel apenas para alunos e administracao, para compartilhar fotos, metas e resultados dos treinos.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <span class="eyebrow">MT GYM</span>
+      <h2>Pronto para o primeiro treino?</h2>
+      <p>Escolha um plano e fale com a equipe para liberar o seu acesso.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="/login">Area do aluno</a>
+      <a class="btn" href="/">Voltar ao inicio</a>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

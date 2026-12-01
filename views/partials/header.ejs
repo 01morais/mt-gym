@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="<%= usuario && usuario.papel === 'admin' ? '/admin' : '/dashboard' %>" aria-label="MT GYM - inicio">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">MT <strong>GYM</strong></span>
+    </a>
+
+    <% if (usuario) { %>
+      <nav class="topnav" id="menu-principal">
+        <% if (usuario.papel === 'admin') { %>
+          <a href="/admin" class="<%= menu === 'alunos' ? 'on' : '' %>">Alunos</a>
+          <a href="/admin/presencas" class="<%= menu === 'presencas' ? 'on' : '' %>">Chamada</a>
+          <a href="/admin/turmas" class="<%= menu === 'turmas' ? 'on' : '' %>">Turmas</a>
+          <a href="/admin/treinos" class="<%= menu === 'treinos' ? 'on' : '' %>">Treinos</a>
+          <a href="/mural" class="<%= menu === 'mural' ? 'on' : '' %>">Mural</a>
+        <% } else { %>
+          <a href="/dashboard" class="<%= menu === 'dashboard' ? 'on' : '' %>">Inicio</a>
+          <a href="/mural" class="<%= menu === 'mural' ? 'on' : '' %>">Mural</a>
+          <a href="/treino" class="<%= menu === 'treino' ? 'on' : '' %>">Treino</a>
+          <a href="/frequencias" class="<%= menu === 'frequencias' ? 'on' : '' %>">Frequencias</a>
+          <a href="/aulas" class="<%= menu === 'aulas' ? 'on' : '' %>">Aulas</a>
+        <% } %>
+      </nav>
+
+      <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <div class="userbox">
+        <span class="avatar" aria-hidden="true"><%= (usuario.nome || 'U').trim().split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join('').toUpperCase() %></span>
+        <span class="user-meta">
+          <span class="user-name"><%= usuario.nome %></span>
+          <span class="user-role"><%= usuario.papel === 'admin' ? 'Administracao' : 'Aluno' %></span>
+        </span>
+        <form action="/logout" method="post">
+          <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</header>

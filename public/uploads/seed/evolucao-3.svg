@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171d25"/>
+      <stop offset="1" stop-color="#090c10"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c8f751" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#c8f751" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d3ff63"/>
+      <stop offset="1" stop-color="#6ee7ff"/>
+    </linearGradient>
+    <pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <circle cx="640" cy="140" r="270" fill="url(#glow)"/>
+
+  <text x="52" y="66" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" letter-spacing="6" fill="#98a2b3">MT GYM / META DA SEMANA</text>
+
+  <text x="52" y="172" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="96" font-weight="850" letter-spacing="-4" fill="#eef2f7">4</text>
+  <text x="140" y="172" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="26" font-weight="700" fill="#c8f751">AULAS</text>
+  <text x="52" y="214" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" fill="#98a2b3">meta da semana batida</text>
+
+  <g transform="translate(52 286)" font-family="Inter,Segoe UI,Arial,sans-serif">
+    <g>
+      <circle cx="36" cy="36" r="34" fill="none" stroke="#c8f751" stroke-width="4"/>
+      <path d="M20 36l11 11 22 -24" fill="none" stroke="#c8f751" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="32" font-size="18" font-weight="700" fill="#eef2f7">Segunda</text>
+      <text x="92" y="54" font-size="13" fill="#6b7686">musculacao - peito e triceps</text>
+    </g>
+    <g transform="translate(0 100)">
+      <circle cx="36" cy="36" r="34" fill="none" stroke="#c8f751" stroke-width="4"/>
+      <path d="M20 36l11 11 22 -24" fill="none" stroke="#c8f751" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="32" font-size="18" font-weight="700" fill="#eef2f7">Terca</text>
+      <text x="92" y="54" font-size="13" fill="#6b7686">cross training - alta intensidade</text>
+    </g>
+    <g transform="translate(400 0)">
+      <circle cx="36" cy="36" r="34" fill="none" stroke="#c8f751" stroke-width="4"/>
+      <path d="M20 36l11 11 22 -24" fill="none" stroke="#c8f751" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="32" font-size="18" font-weight="700" fill="#eef2f7">Quinta</text>
+      <text x="92" y="54" font-size="13" fill="#6b7686">musculacao - pernas</text>
+    </g>
+    <g transform="translate(400 100)">
+      <circle cx="36" cy="36" r="34" fill="none" stroke="#c8f751" stroke-width="4"/>
+      <path d="M20 36l11 11 22 -24" fill="none" stroke="#c8f751" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="32" font-size="18" font-weight="700" fill="#eef2f7">Sexta</text>
+      <text x="92" y="54" font-size="13" fill="#6b7686">spinning - 45 minutos</text>
+    </g>
+  </g>
+
+  <path d="M52 520H748" stroke="#ffffff" stroke-opacity=".1"/>
+  <text x="52" y="558" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" fill="#98a2b3">Frequencia e aderencia acompanhadas no painel.</text>
+  <text x="590" y="558" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#c8f751">META BATIDA</text>
+</svg>

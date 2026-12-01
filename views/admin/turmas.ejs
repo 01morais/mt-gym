@@ -1,0 +1,46 @@
+<%- include('../partials/head', { titulo: 'Turmas' }) %>
+<%- include('../partials/header', { menu: 'turmas' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Grade</span>
+      <h1>Turmas</h1>
+      <div class="sub">Todas as turmas cadastradas na MT GYM.</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dia</th>
+            <th>Horario</th>
+            <th>Modalidade</th>
+            <th>Professor</th>
+            <th class="num">Inscritos</th>
+            <th class="num">Capacidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% turmas.forEach(function (t) { %>
+            <tr>
+              <td><%= t.dia_nome %></td>
+              <td><%= t.hora_inicio %> - <%= t.hora_fim %></td>
+              <td><%= t.modalidade %></td>
+              <td><%= t.professor %></td>
+              <td class="num"><%= t.inscritos %></td>
+              <td class="num"><%= t.capacidade %></td>
+            </tr>
+          <% }) %>
+          <% if (turmas.length === 0) { %>
+            <tr><td colspan="6" class="empty">Nenhuma turma cadastrada.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/foot') %>
