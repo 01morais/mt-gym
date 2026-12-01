@@ -14,10 +14,12 @@
 | Ponte VM 02 → VM 03:3000 | **Resolvida** (`HTTP 200` + `{"status":"ok","db":"ok"}`) |
 | SSH nas VMs | **Resolvido** (UFW da VM 02 sem a porta 22) |
 | HTTPS 443 | **Resolvido** (UFW da VM 02 sem a porta 443) |
-| DuckDNS | Aponta para o IP público atual `18.231.179.174` |
+| DuckDNS | Aponta para o IP público atual `18.231.79.174` |
 | Banco MySQL | `academia` populado; conexão com `allowPublicKeyRetrieval` |
-| Código novo (mural, treinos, planos, visual) | Pronto no repositório; **falta publicar na VM 03** |
-| Migração social | **Falta aplicar** no banco (`sql/migration-social.sql`) |
+| Código novo (mural, treinos, planos, visual) | **Publicado na VM 03** em 01/12/2026 e validado em produção |
+| Migração social | **Aplicada** (3 posts, 12 curtidas, 3 comentários, 3 treinos, 27 itens) |
+| Uploads | `/opt/academia/public/uploads` criado com dono `academia:academia` |
+| Repositório | <https://github.com/DevMarinhou/mt-gym> (tag `v1.0.0`) |
 
 ---
 
@@ -26,14 +28,14 @@
 | VM | Papel | IP privado | IP público | Security Group |
 |---|---|---|---|---|
 | VM 01 | MySQL 8 | `10.0.8.50` | — (privada) | `sg-academia-db` |
-| VM 02 | Nginx + TLS | `10.0.0.162` | `18.231.179.174` (dinâmico) | `sg-academia-proxy` |
+| VM 02 | Nginx + TLS | `10.0.0.162` | `18.231.79.174` (dinâmico) | `sg-academia-proxy` |
 | VM 03 | Node/Express :3000 | `10.0.8.83` | — (privada) | `sg-academia-app` |
 
 - **VPC:** `10.0.0.0/20` (cobre `10.0.0.0` a `10.0.15.255`).
 - **Subnets:** VM 02 na pública (`10.0.0.x`); VM 01 e VM 03 nas privadas (`10.0.8.x`).
 - **Roteamento:** rota `local` da VPC ativa nas duas route tables.
 - **IP dinâmico:** a VM 02 **não usa Elastic IP** (critério da atividade). O DuckDNS é atualizado por timer systemd.
-- **Domínio:** `mt-gym.duckdns.org` → `18.231.179.174`.
+- **Domínio:** `mt-gym.duckdns.org` → `18.231.79.174`.
 - **Certificado:** `/etc/letsencrypt/live/mt-gym.duckdns.org/` na VM 02, emissão DNS-01 via `certbot-dns-duckdns`.
 
 ### Security Groups (estado correto)
@@ -93,6 +95,8 @@ Apenas a **marca visível** é "MT GYM".
 | Bridge VM 02 → VM 03 em timeout | SG `sg-academia-app` com origem `0.0.0.0/24` | origem alterada para `10.0.0.0/20` |
 | `/health` retornava `db: erro` | MySQL 8 com `caching_sha2_password` sem TLS | `allowPublicKeyRetrieval: true` em `src/db.js` |
 | DuckDNS no IP antigo | IP público dinâmico mudou | timer `duckdns-update.service` atualizou |
+| Sessão em MemoryStore | `.env` de produção com `SESSION_STORE=memo` | valor esvaziado; store MySQL + tabela `session` criada |
+| Descrição do systemd divergente | unidade antiga instalada | `deploy/academia.service` copiado e `daemon-reload` |
 | Diagnóstico sem SSH | UFW bloqueava tudo | acesso via **AWS SSM Session Manager** |
 
 Comandos aplicados na VM 02:
@@ -132,7 +136,11 @@ sudo ufw status verbose
 
 ---
 
-## 7. Publicar a nova versão na VM 03
+## 7. Atualizar a VM 03
+
+> **Última execução:** 01/12/2026, via `scripts/deploy-remoto.ps1`.
+> Resultado: serviço `academia` ativo, `/health` com `db: ok`, migração aplicada,
+> login do aluno e do admin validados, mural/treino/admin respondendo em produção.
 
 ### Opção A — automatizada (recomendada)
 
@@ -143,18 +151,21 @@ sudo ufw status verbose
 sudo bash deploy/update.sh /caminho/do/projeto
 ```
 
-O script preserva `.env` e `public/uploads`, instala dependências, aplica a migração (se houver cliente MySQL) e reinicia o serviço.
+O script preserva `.env` e `public/uploads`, instala dependências, aplica a migração (via `scripts/migrar.js`) e reinicia o serviço.
 
 Do Windows, use:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\deploy-remoto.ps1 `
-  -Key "$HOME\.ssh\academia.pem" `
-  -ProxyHost "ubuntu@18.231.179.174" `
+  -Key "$HOME\Downloads\Matheus\Vm-03-app.pem" `
+  -ProxyKey "$HOME\Downloads\Matheus\Vm-02-proxy.pem" `
+  -ProxyHost "ubuntu@mt-gym.duckdns.org" `
   -AppHost "ubuntu@10.0.8.83"
 ```
 
-> A mesma chave precisa estar autorizada na VM 02 e na VM 03. Ajuste o usuário se a AMI não usar `ubuntu`.
+> As VMs podem usar pares de chaves diferentes: `-ProxyKey` autentica na VM 02 e
+> `-Key` na VM 03. Se as duas usarem a mesma chave, informe apenas `-Key`.
+> Ajuste o usuário se a AMI não usar `ubuntu`.
 
 ### Opção B — manual
 
@@ -285,21 +296,22 @@ O Nginx já está configurado com `client_max_body_size 10m;`.
 | Prioridade | Item |
 |---|---|
 | Alta | Regenerar o token do DuckDNS (foi exposto em chat) |
-| Alta | Aplicar a migração social e publicar o código novo na VM 03 |
-| Média | Restringir SSH 22 ao IP do operador também no SG (hoje depende do UFW) |
+| Média | Restringir SSH 22 ao IP do operador também no SG (hoje o UFW libera para qualquer origem) |
 | Média | Remover a regra 443 do `sg-academia-app` (a 443 pertence só à proxy) |
-| Média | Alinhar a descrição do systemd da VM 03 com `deploy/academia.service` |
 | Baixa | Tela de edição da ficha de treino pelo admin |
 | Baixa | Aprovação de postagens antes de aparecerem no mural |
 | Baixa | Paginação do mural e histórico |
 
-### Alinhar o systemd
+### Alinhar o systemd (aplicado em 01/12/2026)
 
 ```bash
 sudo cp /opt/academia/deploy/academia.service /etc/systemd/system/academia.service
 sudo systemctl daemon-reload
 sudo systemctl restart academia
 ```
+
+A descrição do serviço agora é `MT GYM - aplicacao Node.js` e o `.env` de produção
+usa a sessão no MySQL (`SESSION_STORE=` vazio), sem o aviso de `MemoryStore`.
 
 ### Ajustar o nome do admin no banco
 

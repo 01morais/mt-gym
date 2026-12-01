@@ -2,14 +2,14 @@
 
 Comando executado na sua máquina Windows está marcado com `PS>`.
 Comando executado dentro de uma VM está marcado com `$`.
-Substitua `<SENHA_DB>`, `SECRET_FORTE`, `SEU_DOMINIO`, `CHAVE.pem`, `18.231.179.174` e `MEU_IP`.
+Substitua `<SENHA_DB>`, `SECRET_FORTE`, `SEU_DOMINIO`, `CHAVE.pem`, `18.231.79.174` e `MEU_IP`.
 
 Topologia:
 
 | VM  | Função        | IP privado | Porta servida | Pacotes principais                     |
 |-----|---------------|------------|---------------|----------------------------------------|
 | 01  | MySQL         | 10.0.8.50  | 3306          | mysql-server, mysql-client             |
-| 02  | Proxy reverso | 18.231.179.174  | 443           | nginx, certbot                         |
+| 02  | Proxy reverso | 18.231.79.174  | 443           | nginx, certbot                         |
 | 03  | Aplicação     | 10.0.8.83  | 3000          | nodejs 20, npm, build-essential        |
 
 ---

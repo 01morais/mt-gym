@@ -80,9 +80,18 @@ systemctl restart "$SERVICO"
 
 PORTA="${PORT:-3000}"
 echo "==> Validando http://127.0.0.1:${PORTA}/health"
-if ! curl -fsS --max-time 10 "http://127.0.0.1:${PORTA}/health"; then
+ok=0
+for tentativa in $(seq 1 20); do
+  if curl -fsS --max-time 5 "http://127.0.0.1:${PORTA}/health"; then
+    ok=1
+    break
+  fi
+  sleep 1
+done
+
+if [ "$ok" -ne 1 ]; then
   echo
-  echo "Healthcheck falhou. Últimas linhas do servico:"
+  echo "Healthcheck falhou. Ultimas linhas do servico:"
   journalctl -u "$SERVICO" -n 30 --no-pager || true
   exit 1
 fi

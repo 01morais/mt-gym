@@ -86,7 +86,7 @@ A identidade visual foi construída do zero em CSS, sem frameworks de front-end.
                             │
         ┌───────────────────▼───────────────────┐
         │  VM 02 — Nginx (proxy reverso + TLS)  │
-        │  pública 18.231.179.174              │
+        │  pública 18.231.79.174              │
         │  privada 10.0.0.162                   │
         └───────────────────┬───────────────────┘
                             │ HTTP 3000 (rede privada)
@@ -205,20 +205,27 @@ Do Windows, o envio pode ser feito em um comando com ProxyJump:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\deploy-remoto.ps1 `
-  -Key "$HOME\.ssh\academia.pem" `
-  -ProxyHost "ubuntu@18.231.179.174" `
+  -Key "$HOME\Downloads\Matheus\Vm-03-app.pem" `
+  -ProxyKey "$HOME\Downloads\Matheus\Vm-02-proxy.pem" `
+  -ProxyHost "ubuntu@mt-gym.duckdns.org" `
   -AppHost "ubuntu@10.0.8.83"
 ```
 
-> A chave precisa estar autorizada na VM 02 **e** na VM 03. Ajuste os usuários (`ubuntu`) conforme a AMI utilizada.
+> As VMs podem usar pares de chaves diferentes: `-ProxyKey` autentica na VM 02 e
+> `-Key` na VM 03. Se as duas usarem a mesma chave, informe apenas `-Key`.
+> Ajuste os usuários (`ubuntu`) conforme a AMI utilizada.
 
 ### Aplicar a migração no banco
 
-A VM 03 pode não ter o cliente MySQL. Nesse caso, rode a migração a partir da VM 01:
+O script `scripts/migrar.js` usa o próprio `mysql2` da aplicação, sem depender do
+binário `mysql`:
 
 ```bash
-mysql -u gym_user -p academia < sql/migration-social.sql
+cd /opt/academia
+sudo -u academia node scripts/migrar.js sql/migration-social.sql
 ```
+
+A migração é idempotente e já é executada automaticamente pelo `deploy/update.sh`.
 
 ---
 

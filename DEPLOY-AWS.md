@@ -8,7 +8,7 @@ Este documento descreve a infraestrutura **real** do projeto, na ordem em que fo
 | Marcador | Valor no projeto |
 |---|---|
 | Domínio | `mt-gym.duckdns.org` (DuckDNS, sem Elastic IP) |
-| IP público da VM 02 | `18.231.179.174` (dinâmico) |
+| IP público da VM 02 | `18.231.79.174` (dinâmico) |
 | VPC | `10.0.0.0/20` |
 | Chave SSH | `CHAVE.pem` |
 
@@ -21,7 +21,7 @@ Internet
    │  HTTPS 443 (única porta pública)
    ▼
 VM 02 — Nginx + TLS (Let's Encrypt DNS-01)
-  pública 18.231.179.174 │ privada 10.0.0.162
+  pública 18.231.79.174 │ privada 10.0.0.162
    │  HTTP 3000 (rede privada)
    ▼
 VM 03 — Node.js 20 + Express + EJS
@@ -35,7 +35,7 @@ VM 01 — MySQL 8
 | VM | Papel | IP privado | IP público | Security Group |
 |---|---|---|---|---|
 | VM 01 | MySQL 8 | `10.0.8.50` | — | `sg-academia-db` |
-| VM 02 | Nginx + TLS | `10.0.0.162` | `18.231.179.174` (dinâmico) | `sg-academia-proxy` |
+| VM 02 | Nginx + TLS | `10.0.0.162` | `18.231.79.174` (dinâmico) | `sg-academia-proxy` |
 | VM 03 | Aplicação :3000 | `10.0.8.83` | — | `sg-academia-app` |
 
 ---
@@ -98,14 +98,14 @@ icacls CHAVE.pem /inheritance:r
 icacls CHAVE.pem /grant:r "$($env:USERNAME):(R)"
 
 # a VM 02 é o único ponto de entrada
-ssh -i CHAVE.pem ubuntu@18.231.179.174
+ssh -i CHAVE.pem ubuntu@mt-gym.duckdns.org
 
 # salto para as VMs privadas
-ssh -i CHAVE.pem -J ubuntu@18.231.179.174 ubuntu@10.0.8.83
-ssh -i CHAVE.pem -J ubuntu@18.231.179.174 ubuntu@10.0.8.50
+ssh -i CHAVE.pem -J ubuntu@mt-gym.duckdns.org ubuntu@10.0.8.83
+ssh -i CHAVE.pem -J ubuntu@mt-gym.duckdns.org ubuntu@10.0.8.50
 
 # envio do projeto para a VM 03
-scp -i CHAVE.pem -o ProxyJump=ubuntu@18.231.179.174 -r .\ ubuntu@10.0.8.83:/tmp/academia
+scp -i CHAVE.pem -o ProxyJump=ubuntu@mt-gym.duckdns.org -r .\ ubuntu@10.0.8.83:/tmp/academia
 ```
 
 Nas três VMs:
@@ -345,13 +345,15 @@ Do Windows, com ProxyJump:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\deploy-remoto.ps1 `
-  -Key "$HOME\.ssh\academia.pem" `
-  -ProxyHost "ubuntu@18.231.179.174" `
+  -Key "$HOME\Downloads\Matheus\Vm-03-app.pem" `
+  -ProxyKey "$HOME\Downloads\Matheus\Vm-02-proxy.pem" `
+  -ProxyHost "ubuntu@mt-gym.duckdns.org" `
   -AppHost "ubuntu@10.0.8.83"
 ```
 
-O script preserva `.env` e `public/uploads`, instala dependências, aplica a
-migração (`node scripts/migrar.js`) e reinicia o serviço.
+> `-ProxyKey` autentica na VM 02 e `-Key` na VM 03; se as duas usarem a mesma
+> chave, basta `-Key`. O script preserva `.env` e `public/uploads`, instala
+> dependências, aplica a migração (`node scripts/migrar.js`) e reinicia o serviço.
 
 ---
 
