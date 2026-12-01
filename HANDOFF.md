@@ -19,7 +19,7 @@
 | Código novo (mural, treinos, planos, visual) | **Publicado na VM 03** em 01/12/2026 e validado em produção |
 | Migração social | **Aplicada** (3 posts, 12 curtidas, 3 comentários, 3 treinos, 27 itens) |
 | Uploads | `/opt/academia/public/uploads` criado com dono `academia:academia` |
-| Repositório | <https://github.com/DevMarinhou/mt-gym> (tag `v1.0.0`) |
+| Repositório | <https://github.com/01morais/mt-gym> (tag `v1.0.0`) |
 
 ---
 
@@ -173,7 +173,7 @@ Na **VM 03**:
 
 ```bash
 cd /tmp
-git clone https://github.com/DevMarinhou/mt-gym.git mt-gym
+git clone https://github.com/01morais/mt-gym.git mt-gym
 sudo rsync -a --delete \
   --exclude '.env' --exclude 'node_modules' --exclude '.git' \
   --include '/public/uploads/seed/***' --exclude '/public/uploads/*' \

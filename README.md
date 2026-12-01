@@ -159,7 +159,7 @@ A identidade visual foi construída do zero em CSS, sem frameworks de front-end.
 Pré-requisitos: Node.js 20+ e MySQL 8.
 
 ```bash
-git clone https://github.com/DevMarinhou/mt-gym.git
+git clone https://github.com/01morais/mt-gym.git
 cd mt-gym
 cp .env.example .env          # ajuste DB_HOST, DB_USER e DB_PASSWORD
 npm install
@@ -336,7 +336,7 @@ Toda configuração foi revisada e aplicada manualmente; cada serviço foi valid
 
 Projeto desenvolvido para a disciplina **Redes e Cloud**.
 
-- Repositório: <https://github.com/DevMarinhou/mt-gym>
+- Repositório: <https://github.com/01morais/mt-gym>
 - Aplicação: <https://mt-gym.duckdns.org>
 
 > Documento de continuidade e credenciais operacionais: [`HANDOFF.md`](HANDOFF.md).
