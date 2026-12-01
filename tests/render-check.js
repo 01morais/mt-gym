@@ -80,6 +80,15 @@ const casos = {
     autores: [{ nome: 'Joao Pedro', posts: 1 }],
   },
   'erro.ejs': { usuario: usuarioAluno, titulo: 'Erro', mensagem: 'Teste' },
+  'matricula.ejs': {
+    usuario: null, ano: 2026, menu: 'matricula', planoId: 2,
+    nome: '', email: '', telefone: '', erro: null, aviso: null,
+    planos: [
+      { id: 1, nome: 'Mensal 3x', aulas_semana: 3, valor_mensal: 129.9, beneficios: ['Musculacao'] },
+      { id: 2, nome: 'Mensal 5x', aulas_semana: 5, valor_mensal: 179.9, beneficios: ['Musculacao'] },
+      { id: 3, nome: 'Livre', aulas_semana: 7, valor_mensal: 229.9, beneficios: ['Musculacao'] },
+    ],
+  },
   'admin/index.ejs': {
     usuario: usuarioAdmin, ano: 2026, menu: 'alunos',
     alunos: [{ id: 1, nome: 'Joao', email: 'j@x', matricula: '1', ativo: true, plano: 'Livre', total: 10, presentes: 8, percentual: 80 }],

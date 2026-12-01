@@ -115,6 +115,7 @@ sudo ufw status verbose
 ### Área pública
 - Landing page em `/` com vitrine, números reais do banco, modalidades, planos e prévia da comunidade.
 - `/planos` com benefícios, comparativo, grade semanal e FAQ.
+- `/matricula`: cadastro online com escolha de plano, criação do login e entrada automática na área do aluno.
 - Ilustrações SVG próprias em `public/img/`.
 
 ### Área do aluno
@@ -131,11 +132,12 @@ sudo ufw status verbose
 - Menu com atalho para Treinos e Mural.
 
 ### Backend
-- Novas rotas: `public.routes.js`, `social.routes.js`, `treino.routes.js`.
+- Novas rotas: `public.routes.js`, `matricula.routes.js`, `social.routes.js`, `treino.routes.js`.
+- Matrícula pública: `GET/POST /matricula` com validação, honeypot e limite de 10 cadastros por IP/hora; cria usuário, aluno e ficha padrão em transação e já autentica o aluno.
 - Matrícula administrativa: `POST /admin/alunos`, `POST /admin/alunos/:id`, `POST /admin/alunos/:id/turmas` (transação com rollback e checagem de duplicidade).
 - Upload com `multer` (JPG/PNG/WEBP/GIF, 6 MB, nome aleatório, SVG bloqueado).
 - Tabelas novas: `postagens`, `post_curtidas`, `post_comentarios`, `treinos`, `treino_itens`.
-- Testes: **32/32** verificações e **15 telas** renderizadas.
+- Testes: **40/40** verificações e **16 telas** renderizadas.
 
 ---
 
@@ -299,6 +301,7 @@ O Nginx já está configurado com `client_max_body_size 10m;`.
 | Prioridade | Item |
 |---|---|
 | Alta | Regenerar o token do DuckDNS (foi exposto em chat) |
+| Média | Integrar pagamento/aprovação na matrícula online (hoje o acesso é liberado na hora) |
 | Média | Restringir SSH 22 ao IP do operador também no SG (hoje o UFW libera para qualquer origem) |
 | Média | Remover a regra 443 do `sg-academia-app` (a 443 pertence só à proxy) |
 | Baixa | Tela de edição da ficha de treino pelo admin |

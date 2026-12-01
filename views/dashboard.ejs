@@ -2,6 +2,7 @@
 <%- include('partials/header', { menu: 'dashboard' }) %>
 
 <main class="shell">
+  <% if (typeof aviso !== 'undefined' && aviso) { %><div class="alert info"><%= aviso %></div><% } %>
   <section class="hero">
     <div>
       <span class="eyebrow">Area do aluno</span>

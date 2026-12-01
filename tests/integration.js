@@ -242,6 +242,107 @@ async function login(base, email) {
   res = await fetch(base + '/dashboard', { redirect: 'manual' });
   ok('sem sessao redireciona', res.status === 302 && res.headers.get('location').startsWith('/login'));
 
+  res = await fetch(base + '/matricula');
+  const htmlMatricula = await res.text();
+  ok(
+    'GET /matricula',
+    res.status === 200 && htmlMatricula.includes('Escolha seu plano') && htmlMatricula.includes('Criar meu acesso')
+  );
+
+  res = await fetch(base + '/matricula?plano=1');
+  const htmlMatriculaPlano = await res.text();
+  ok(
+    'GET /matricula?plano=1 preseleciona',
+    res.status === 200 && /name="plano_id" value="1"\s+checked/.test(htmlMatriculaPlano)
+  );
+
+  res = await fetch(base + '/matricula', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      nome: 'Novo Aluno',
+      email: 'novo@academia.local',
+      telefone: '(11) 98888-0000',
+      senha: 'academia123',
+      senha2: 'academia123',
+      plano_id: '1',
+    }),
+    redirect: 'manual',
+  });
+  const cookieNovo = cookiesDe(res);
+  ok(
+    'POST /matricula cria acesso',
+    res.status === 302 &&
+      res.headers.get('location') === '/dashboard?novo=1' &&
+      cookieNovo.includes('connect.sid'),
+    res.headers.get('location') || ''
+  );
+
+  const novoUsuario = banco.usuarios.find((u) => u.email === 'novo@academia.local');
+  const novoAluno = novoUsuario && banco.alunos.find((a) => a.usuario_id === novoUsuario.id);
+  ok(
+    'cadastro publico grava aluno e ficha',
+    Boolean(novoAluno) &&
+      Boolean(banco.treinos && banco.treinos.some((t) => t.aluno_id === novoAluno.id))
+  );
+
+  res = await fetch(base + '/dashboard?novo=1', { headers: { cookie: cookieNovo } });
+  const htmlDashNovo = await res.text();
+  ok('aluno recem-matriculado acessa o dashboard', res.status === 200 && htmlDashNovo.includes('Matricula concluida'));
+
+  res = await fetch(base + '/matricula', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      nome: 'Novo Aluno',
+      email: 'novo@academia.local',
+      senha: 'academia123',
+      senha2: 'academia123',
+      plano_id: '1',
+    }),
+    redirect: 'manual',
+  });
+  ok(
+    'POST /matricula bloqueia e-mail repetido',
+    res.status === 409 && (await res.text()).includes('ja possui cadastro')
+  );
+
+  res = await fetch(base + '/matricula', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      nome: 'Senha Curta',
+      email: 'curta@academia.local',
+      senha: '123',
+      senha2: '123',
+      plano_id: '1',
+    }),
+    redirect: 'manual',
+  });
+  ok(
+    'POST /matricula valida senha',
+    res.status === 400 && (await res.text()).includes('entre 6 e 72')
+  );
+
+  res = await fetch(base + '/matricula', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      nome: 'Robo',
+      email: 'robo@academia.local',
+      senha: 'academia123',
+      senha2: 'academia123',
+      plano_id: '1',
+      site: 'http://spam.example',
+    }),
+    redirect: 'manual',
+  });
+  ok(
+    'POST /matricula ignora honeypot',
+    res.status === 302 && res.headers.get('location') === '/' &&
+      !banco.usuarios.some((u) => u.email === 'robo@academia.local')
+  );
+
   const adm = await login(base, 'admin@academia.local');
   ok('login admin', adm.res.status === 302 && adm.res.headers.get('location') === '/admin');
 
@@ -284,10 +385,10 @@ async function login(base, email) {
     res.status === 302 && /^\/admin\/alunos\/\d+\?ok=/.test(destinoMatricula),
     destinoMatricula
   );
+  const maria = banco.usuarios.find((u) => u.email === 'maria@academia.local');
   ok(
     'aluno gravado no banco',
-    banco.usuarios.some((u) => u.email === 'maria@academia.local') &&
-      banco.alunos.some((a) => a.matricula === '2026-0002')
+    Boolean(maria) && banco.alunos.some((a) => a.usuario_id === maria.id && /^\d{4}-\d{4}$/.test(a.matricula))
   );
 
   res = await fetch(base + '/admin/alunos', {

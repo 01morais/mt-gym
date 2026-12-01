@@ -24,7 +24,7 @@
                 <li><%= b %></li>
               <% }) %>
             </ul>
-            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/login?aviso=<%= encodeURIComponent('Fale com a recepcao para concluir a matricula no plano ' + plano.nome + '.') %>">Quero este plano</a>
+            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/matricula?plano=<%= plano.id %>">Quero este plano</a>
           </article>
         <% }) %>
       </div>
@@ -163,7 +163,7 @@
       <p>Escolha um plano e fale com a equipe para liberar o seu acesso.</p>
     </div>
     <div class="cta-actions">
-      <a class="btn btn-primary" href="/login">Area do aluno</a>
+      <a class="btn btn-primary" href="/matricula">Fazer minha matricula</a>
       <a class="btn" href="/">Voltar ao inicio</a>
     </div>
   </section>

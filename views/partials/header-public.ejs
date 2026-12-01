@@ -9,6 +9,7 @@
       <a href="/#academia">A academia</a>
       <a href="/#modalidades">Modalidades</a>
       <a href="/planos" class="<%= typeof menu !== 'undefined' && menu === 'planos' ? 'on' : '' %>">Planos</a>
+      <a href="/matricula" class="<%= typeof menu !== 'undefined' && menu === 'matricula' ? 'on' : '' %>">Matricula</a>
       <a href="/#comunidade">Comunidade</a>
     </nav>
 
@@ -23,7 +24,7 @@
         <a class="btn btn-primary btn-sm" href="<%= usuario.papel === 'admin' ? '/admin' : '/dashboard' %>">Meu painel</a>
       <% } else { %>
         <a class="btn btn-ghost btn-sm" href="/login">Entrar</a>
-        <a class="btn btn-primary btn-sm" href="/planos">Matricular</a>
+        <a class="btn btn-primary btn-sm" href="/matricula">Matricular</a>
       <% } %>
     </div>
   </div>

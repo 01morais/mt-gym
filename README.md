@@ -23,9 +23,10 @@ Se você está avaliando o projeto, este é o roteiro mais rápido:
 |---|---|---|
 | 1 | <https://mt-gym.duckdns.org> | Vitrine pública da academia, modalidades, planos e prévia da comunidade |
 | 2 | <https://mt-gym.duckdns.org/planos> | Planos, comparativo, grade semanal e perguntas frequentes |
-| 3 | `/login` com `aluno@academia.local` / `academia123` | Dashboard de frequência, mural com fotos, ficha de treino e agenda |
-| 4 | `/login` com `admin@academia.local` / `academia123` | Gestão de alunos, chamada, turmas, planos de treino e moderação do mural |
-| 5 | `https://mt-gym.duckdns.org/health` | Resposta `{"status":"ok","db":"ok"}` provando app + MySQL |
+| 3 | `/matricula` | Escolher um plano, preencher os dados e criar o próprio login na hora |
+| 4 | `/login` com `aluno@academia.local` / `academia123` | Dashboard de frequência, mural com fotos, ficha de treino e agenda |
+| 5 | `/login` com `admin@academia.local` / `academia123` | Gestão de alunos, chamada, turmas, planos de treino e moderação do mural |
+| 6 | `https://mt-gym.duckdns.org/health` | Resposta `{"status":"ok","db":"ok"}` provando app + MySQL |
 
 **Credenciais de demonstração**
 
@@ -36,7 +37,7 @@ Se você está avaliando o projeto, este é o roteiro mais rápido:
 | Aluno | `thiago@academia.local` | `academia123` |
 | Administração | `admin@academia.local` | `academia123` |
 
-O que está funcionando: login com sessão, controle de papel (aluno/admin), matrícula de novos alunos pela administração, frequência calculada no banco, chamada, mural com upload de fotos, curtidas, comentários, exclusão das próprias postagens, ficha de treino por dia, planos públicos e HTTPS com certificado válido.
+O que está funcionando: login com sessão, controle de papel (aluno/admin), matrícula online pelo site, matrícula de novos alunos pela administração, frequência calculada no banco, chamada, mural com upload de fotos, curtidas, comentários, exclusão das próprias postagens, ficha de treino por dia, planos públicos e HTTPS com certificado válido.
 
 ---
 
@@ -57,6 +58,7 @@ A identidade visual foi construída do zero em CSS, sem frameworks de front-end.
 ### Área pública
 - Vitrine da academia com números reais do banco (alunos, turmas, modalidades, check-ins).
 - Página de planos com benefícios, comparativo e grade de horários.
+- **Matrícula online**: o visitante escolhe o plano, informa nome, e-mail, telefone e senha, e cria o próprio acesso na hora.
 - Prévia do mural da comunidade.
 
 ### Área do aluno
@@ -136,6 +138,7 @@ A identidade visual foi construída do zero em CSS, sem frameworks de front-end.
 - **SQL parametrizado** em todas as consultas (`mysql2` com prepared statements).
 - **Upload controlado**: apenas JPG/PNG/WEBP/GIF, limite de 6 MB, nome aleatório gerado no servidor e SVG bloqueado para evitar XSS.
 - **Autorização por papel** em todas as rotas de aluno e administração; exclusão de postagem restrita ao autor ou admin.
+- **Matrícula online protegida** contra cadastros automatizados: honeypot invisível, limite de 10 cadastros por IP/hora e validação de e-mail/senha no servidor.
 - **Cabeçalhos** de segurança no Nginx: HSTS, `X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`.
 
 ---
@@ -244,6 +247,8 @@ A migração é idempotente e já é executada automaticamente pelo `deploy/upda
 | GET | `/frequencias` | aluno | Relatório e histórico |
 | GET | `/aulas` | aluno | Grade e próximas aulas |
 | GET | `/mural` | logado | Feed da comunidade |
+| GET | `/matricula` | visitante | Formulário de matrícula online |
+| POST | `/matricula` | visitante | Criar acesso + aluno + ficha |
 | POST | `/mural` | aluno | Publicar foto (multipart) |
 | POST | `/mural/:id/curtir` | logado | Curtir/descurtir |
 | POST | `/mural/:id/comentar` | logado | Comentar |
@@ -267,8 +272,8 @@ A migração é idempotente e já é executada automaticamente pelo `deploy/upda
 ## Testes automatizados
 
 ```bash
-npm run test:views   # 15 telas EJS renderizadas com dados de exemplo
-npm test             # 32 verificações de rotas, sessão, autorização e banco
+npm run test:views   # 16 telas EJS renderizadas com dados de exemplo
+npm test             # 40 verificações de rotas, sessão, autorização e banco
 ```
 
 Os testes usam um pool MySQL simulado em memória — não exigem banco instalado na máquina de desenvolvimento. Eles também verificam que não sobrou sintaxe PostgreSQL no código (`$1`, `to_char`, `ON CONFLICT`, `::cast`).
@@ -276,8 +281,8 @@ Os testes usam um pool MySQL simulado em memória — não exigem banco instalad
 Saída atual:
 
 ```text
-32/32 verificacoes passaram
-15 telas renderizadas sem erro
+40/40 verificacoes passaram
+16 telas renderizadas sem erro
 ```
 
 ---

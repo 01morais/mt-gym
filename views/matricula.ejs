@@ -1,0 +1,97 @@
+<%- include('partials/head', { titulo: 'Fazer minha matricula' }) %>
+<%- include('partials/header-public', { menu: 'matricula' }) %>
+
+<main class="site">
+  <section class="page-hero">
+    <span class="eyebrow">Matricula online</span>
+    <h1>Escolha seu plano e <span>comece hoje</span>.</h1>
+    <p>Preencha seus dados, crie seu login e entre direto na area do aluno com ficha de treino e acompanhamento de frequencia.</p>
+  </section>
+
+  <% if (aviso) { %><div class="alert info"><%= aviso %></div><% } %>
+  <% if (erro) { %><div class="alert error"><%= erro %></div><% } %>
+
+  <section class="enroll-layout">
+    <form class="card enroll-form" action="/matricula" method="post" autocomplete="on">
+      <div class="enroll-step"><span>1</span> Escolha seu plano</div>
+
+      <% if (planos.length === 0) { %>
+        <p class="empty">Nenhum plano disponivel no momento. Fale com a recepcao da MT GYM.</p>
+      <% } else { %>
+        <div class="plan-picker">
+          <% planos.forEach(function (plano) { %>
+            <label class="plan-option">
+              <input type="radio" name="plano_id" value="<%= plano.id %>" <%= Number(planoId) === plano.id ? 'checked' : '' %> required />
+              <span class="plan-option-body">
+                <span class="plan-option-top">
+                  <strong><%= plano.nome %></strong>
+                  <span class="plan-price"><small>R$</small> <%= plano.valor_mensal.toFixed(2).replace('.', ',') %><small>/mes</small></span>
+                </span>
+                <small class="plan-meta"><%= plano.aulas_semana %> aulas por semana &middot; sem fidelidade</small>
+              </span>
+            </label>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <div class="enroll-step"><span>2</span> Seus dados de acesso</div>
+
+      <div class="field">
+        <label for="nome">Nome completo</label>
+        <input id="nome" name="nome" type="text" maxlength="150" required value="<%= nome %>" placeholder="Ex.: Ana Souza Lima" />
+      </div>
+
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" maxlength="255" required value="<%= email %>" placeholder="voce@exemplo.com" />
+        </div>
+        <div class="field">
+          <label for="telefone">Telefone (opcional)</label>
+          <input id="telefone" name="telefone" type="text" maxlength="30" value="<%= telefone %>" placeholder="(11) 99999-0000" />
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="field">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" minlength="6" maxlength="72" required placeholder="Minimo 6 caracteres" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="senha2">Confirmar senha</label>
+          <input id="senha2" name="senha2" type="password" minlength="6" maxlength="72" required placeholder="Repita a senha" autocomplete="new-password" />
+        </div>
+      </div>
+
+      <input type="text" name="site" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <button class="btn btn-primary enroll-submit" type="submit" <%= planos.length === 0 ? 'disabled' : '' %>>Criar meu acesso</button>
+      <p class="hint enroll-terms">Ao concluir, seu login e sua matricula sao criados na hora. A ficha de treino padrao ja vem liberada.</p>
+    </form>
+
+    <aside class="enroll-side">
+      <div class="card">
+        <h2>O que voce recebe</h2>
+        <ul class="enroll-perks">
+          <li>Painel com frequencia, faltas e aderencia ao plano.</li>
+          <li>Ficha de treino organizada por dia, com series e descanso.</li>
+          <li>Grade semanal das turmas e proximas aulas.</li>
+          <li>Mural da comunidade para postar fotos e resultados.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Ja tem cadastro?</h2>
+        <p class="hint">Se voce ja e aluno da MT GYM, entre com seu e-mail e senha.</p>
+        <a class="btn btn-ghost" href="/login">Entrar na area do aluno</a>
+      </div>
+
+      <div class="card">
+        <h2>Prefere falar com a gente?</h2>
+        <p class="hint">Passe na recepcao ou use o cadastro online. O acesso e liberado na hora, sem fila.</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

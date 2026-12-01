@@ -186,6 +186,9 @@ router.get('/dashboard', requireAluno, async (req, res, next) => {
       meta,
       recentes,
       dias: DIAS,
+      aviso: req.query.novo
+        ? 'Matricula concluida! Seu acesso esta ativo e a ficha de treino ja esta no menu "Treino".'
+        : null,
     });
   } catch (err) {
     next(err);

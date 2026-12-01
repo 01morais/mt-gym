@@ -8,6 +8,7 @@ const session = require('express-session');
 
 const { pool, encerrar } = require('./db');
 const publicRoutes = require('./routes/public.routes');
+const matriculaRoutes = require('./routes/matricula.routes');
 const authRoutes = require('./routes/auth.routes');
 const socialRoutes = require('./routes/social.routes');
 const treinoRoutes = require('./routes/treino.routes');
@@ -82,6 +83,7 @@ app.use((req, res, next) => {
 
 // ---------- rotas ----------
 app.use('/', publicRoutes);
+app.use('/', matriculaRoutes);
 app.use('/', authRoutes);
 app.use('/', socialRoutes);
 app.use('/', treinoRoutes);

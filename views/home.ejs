@@ -12,7 +12,7 @@
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/planos">Conhecer os planos</a>
-        <a class="btn" href="/login">Entrar na area do aluno</a>
+        <a class="btn" href="/matricula">Fazer minha matricula</a>
       </div>
       <div class="hero-stats">
         <div>
@@ -163,7 +163,7 @@
                 <li><%= b %></li>
               <% }) %>
             </ul>
-            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/planos">Ver detalhes</a>
+            <a class="btn <%= indice === 1 ? 'btn-primary' : '' %>" href="/matricula?plano=<%= plano.id %>">Quero este plano</a>
           </article>
         <% }) %>
       </div>
@@ -214,8 +214,8 @@
       </div>
       <div class="step">
         <span class="step-num">02</span>
-        <h3>Receba seu acesso</h3>
-        <p>A academia cria o cadastro e libera o login da area do aluno.</p>
+        <h3>Crie seu acesso</h3>
+        <p>Escolha o plano, informe seus dados e defina a senha na hora.</p>
       </div>
       <div class="step">
         <span class="step-num">03</span>
@@ -232,7 +232,7 @@
       <p>Fale com a academia, escolha o plano e receba o acesso ao painel.</p>
     </div>
     <div class="cta-actions">
-      <a class="btn btn-primary" href="/planos">Ver planos</a>
+      <a class="btn btn-primary" href="/matricula">Matricular agora</a>
       <a class="btn" href="/login">Ja sou aluno</a>
     </div>
   </section>
