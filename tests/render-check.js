@@ -82,7 +82,7 @@ const casos = {
   'erro.ejs': { usuario: usuarioAluno, titulo: 'Erro', mensagem: 'Teste' },
   'admin/index.ejs': {
     usuario: usuarioAdmin, ano: 2026, menu: 'alunos',
-    alunos: [{ id: 1, nome: 'Joao', email: 'j@x', matricula: '1', plano: 'Livre', total: 10, presentes: 8, percentual: 80 }],
+    alunos: [{ id: 1, nome: 'Joao', email: 'j@x', matricula: '1', ativo: true, plano: 'Livre', total: 10, presentes: 8, percentual: 80 }],
     stats: { alunos_ativos: 3, turmas: 8, aulas_hoje: 2, checkins_hoje: 5 },
   },
   'admin/treinos.ejs': {
@@ -93,8 +93,17 @@ const casos = {
     ],
   },
   'admin/aluno.ejs': {
-    usuario: usuarioAdmin, ano: 2026, menu: 'alunos',
-    aluno, historico, percentual: 80, presentes: 24, total: 30,
+    usuario: usuarioAdmin, ano: 2026, menu: 'alunos', aviso: null, erro: null,
+    aluno: { ...aluno, plano_id: 1 },
+    planos: [{ id: 1, nome: 'Mensal 5x', aulas_semana: 5, valor_mensal: 179.9 }],
+    turmas: [{ ...turmas[0], matriculado: true }],
+    temTreino: true,
+    historico, percentual: 80, presentes: 24, total: 30,
+  },
+  'admin/aluno-novo.ejs': {
+    usuario: usuarioAdmin, ano: 2026, menu: 'alunos', aviso: null, erro: null,
+    planos: [{ id: 1, nome: 'Mensal 5x', aulas_semana: 5, valor_mensal: 179.9 }],
+    turmas: [{ ...turmas[0], dia_nome: 'Segunda' }],
   },
   'admin/presencas.ejs': {
     usuario: usuarioAdmin, ano: 2026, menu: 'presencas',

@@ -39,6 +39,13 @@ function executar(sql, params = []) {
   if (s.includes('from usuarios where email = ?')) {
     return banco.usuarios.filter((u) => u.email === params[0]);
   }
+  if (s.includes('from planos')) return banco.planos;
+  if (s.includes('from alunos where matricula = ?')) {
+    return banco.alunos.filter((a) => a.matricula === params[0]).map((a) => ({ id: a.id }));
+  }
+  if (s.includes('from alunos where id = ?')) {
+    return banco.alunos.filter((a) => a.id === params[0]).map((a) => ({ id: a.id }));
+  }
   if (s.includes('from alunos where usuario_id = ?')) {
     return banco.alunos.filter((a) => a.usuario_id === params[0]);
   }
@@ -81,6 +88,15 @@ function executar(sql, params = []) {
   if (s.includes('from aulas a') && s.includes('where a.id = ?')) {
     return [{ id: 1, data: new Date().toISOString().slice(0, 10), hora_inicio: '07:00', modalidade: 'Musculacao', professor: 'Rafael Lima' }];
   }
+  if (s.includes('select matricula') && s.includes('like ?')) {
+    return banco.alunos.map((a) => ({ matricula: a.matricula })).sort().reverse();
+  }
+  if (s.includes('select turma_id from matriculas')) return [];
+  if (s.includes('select t.id, t.capacidade')) {
+    return banco.turmas
+      .filter((t) => params.includes(t.id))
+      .map((t) => ({ id: t.id, capacidade: t.capacidade, inscritos: t.inscritos }));
+  }
   if (s.includes('from turmas t')) return banco.turmas;
   if (s.includes('mysql') && s.includes('select')) return [];
 
@@ -88,6 +104,30 @@ function executar(sql, params = []) {
     banco.gravacoes.push({ aula_id: params[0], aluno_id: params[1], presente: params[2] });
     return { affectedRows: 1, insertId: 0 };
   }
+  if (s.startsWith('insert into usuarios')) {
+    const id = banco.usuarios.length + 1;
+    banco.usuarios.push({ id, nome: params[0], email: params[1], senha_hash: params[2], papel: params[3] });
+    return { affectedRows: 1, insertId: id };
+  }
+  if (s.startsWith('insert into alunos')) {
+    const id = banco.alunos.length + 1;
+    banco.alunos.push({ id, usuario_id: params[0], plano_id: params[1], matricula: params[2], telefone: params[3], ativo: 1 });
+    return { affectedRows: 1, insertId: id };
+  }
+  if (s.startsWith('insert into matriculas')) {
+    banco.matriculas = banco.matriculas || [];
+    banco.matriculas.push({ aluno_id: params[0], turma_id: params[1], ativo: 1 });
+    return { affectedRows: 1, insertId: banco.matriculas.length };
+  }
+  if (s.startsWith('insert into treinos')) {
+    banco.treinos = banco.treinos || [];
+    const id = banco.treinos.length + 1;
+    banco.treinos.push({ id, aluno_id: params[0], ativo: 1 });
+    return { affectedRows: 1, insertId: id };
+  }
+  if (s.startsWith('insert into treino_itens')) return { affectedRows: 1, insertId: 1 };
+  if (s.startsWith('update matriculas')) return { affectedRows: 1 };
+  if (s.startsWith('update alunos')) return { affectedRows: 1 };
   if (s.startsWith('select 1')) return [{ 1: 1 }];
 
   return [];
@@ -99,7 +139,13 @@ const mysqlStub = {
       async execute(sql, params) { return [executar(sql, params), []]; },
       async query(sql, params) { return [executar(sql, params), []]; },
       async getConnection() {
-        return { execute: async (sql, p) => [executar(sql, p), []], release() {} };
+        return {
+          execute: async (sql, p) => [executar(sql, p), []],
+          async beginTransaction() {},
+          async commit() {},
+          async rollback() {},
+          release() {},
+        };
       },
       async end() {},
     };
@@ -210,6 +256,66 @@ async function login(base, email) {
 
   res = await fetch(base + '/admin/alunos/1', { headers: { cookie: adm.cookie } });
   ok('GET /admin/alunos/:id', res.status === 200);
+
+  res = await fetch(base + '/admin/alunos/novo', { headers: { cookie: adm.cookie } });
+  const htmlNovo = await res.text();
+  ok(
+    'GET /admin/alunos/novo',
+    res.status === 200 && htmlNovo.includes('Matricular aluno') && htmlNovo.includes('Confirmar matricula')
+  );
+
+  res = await fetch(base + '/admin/alunos', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: adm.cookie },
+    body: new URLSearchParams({
+      nome: 'Maria Teste',
+      email: 'maria@academia.local',
+      senha: 'academia123',
+      telefone: '',
+      plano_id: '1',
+      turmas: '1',
+      gerar_treino: '1',
+    }),
+    redirect: 'manual',
+  });
+  const destinoMatricula = res.headers.get('location') || '';
+  ok(
+    'POST /admin/alunos matricula',
+    res.status === 302 && /^\/admin\/alunos\/\d+\?ok=/.test(destinoMatricula),
+    destinoMatricula
+  );
+  ok(
+    'aluno gravado no banco',
+    banco.usuarios.some((u) => u.email === 'maria@academia.local') &&
+      banco.alunos.some((a) => a.matricula === '2026-0002')
+  );
+
+  res = await fetch(base + '/admin/alunos', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: adm.cookie },
+    body: new URLSearchParams({ nome: 'Duplicado', email: 'aluno@academia.local', senha: 'academia123' }),
+    redirect: 'manual',
+  });
+  ok(
+    'POST /admin/alunos bloqueia e-mail repetido',
+    res.status === 302 && (res.headers.get('location') || '').includes('erro=')
+  );
+
+  res = await fetch(base + '/admin/alunos/1', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: adm.cookie },
+    body: new URLSearchParams({ telefone: '(11) 90000-0000', plano_id: '1', ativo: '1' }),
+    redirect: 'manual',
+  });
+  ok('POST /admin/alunos/:id atualiza', res.status === 302 && (res.headers.get('location') || '').includes('ok='));
+
+  res = await fetch(base + '/admin/alunos/1/turmas', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: adm.cookie },
+    body: new URLSearchParams({ turmas: '1' }),
+    redirect: 'manual',
+  });
+  ok('POST /admin/alunos/:id/turmas atualiza', res.status === 302 && (res.headers.get('location') || '').includes('ok='));
 
   res = await fetch(base + '/admin/presencas?aula=1', { headers: { cookie: adm.cookie } });
   ok('GET /admin/presencas', res.status === 200 && (await res.text()).includes('Chamada'));

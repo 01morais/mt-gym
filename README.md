@@ -36,7 +36,7 @@ Se você está avaliando o projeto, este é o roteiro mais rápido:
 | Aluno | `thiago@academia.local` | `academia123` |
 | Administração | `admin@academia.local` | `academia123` |
 
-O que está funcionando: login com sessão, controle de papel (aluno/admin), frequência calculada no banco, chamada, mural com upload de fotos, curtidas, comentários, exclusão das próprias postagens, ficha de treino por dia, planos públicos e HTTPS com certificado válido.
+O que está funcionando: login com sessão, controle de papel (aluno/admin), matrícula de novos alunos pela administração, frequência calculada no banco, chamada, mural com upload de fotos, curtidas, comentários, exclusão das próprias postagens, ficha de treino por dia, planos públicos e HTTPS com certificado válido.
 
 ---
 
@@ -69,6 +69,8 @@ A identidade visual foi construída do zero em CSS, sem frameworks de front-end.
 
 ### Área administrativa
 - Frequência consolidada de todos os alunos.
+- **Matrícula de novos alunos**: cria o acesso, gera a matrícula `ANO-0000`, vincula plano, inscreve em turmas com controle de vagas e pode gerar a ficha de treino na hora.
+- Edição do plano, telefone, situação (ativo/inativo) e turmas de cada aluno.
 - Detalhe individual com histórico.
 - Chamada por data e gravação de presença/falta.
 - Grade completa de turmas.
@@ -249,7 +251,11 @@ A migração é idempotente e já é executada automaticamente pelo `deploy/upda
 | GET | `/treino` | aluno | Ficha de treino |
 | GET | `/api/frequencia` | aluno | Resumo em JSON |
 | GET | `/admin` | admin | Frequência de todos |
+| GET | `/admin/alunos/novo` | admin | Formulário de matrícula |
+| POST | `/admin/alunos` | admin | Criar aluno + plano + turmas |
 | GET | `/admin/alunos/:id` | admin | Histórico individual |
+| POST | `/admin/alunos/:id` | admin | Atualizar plano, telefone e situação |
+| POST | `/admin/alunos/:id/turmas` | admin | Atualizar turmas do aluno |
 | GET/POST | `/admin/presencas` | admin | Chamada e gravação |
 | GET | `/admin/turmas` | admin | Grade completa |
 | GET | `/admin/treinos` | admin | Gestão de fichas |
@@ -261,8 +267,8 @@ A migração é idempotente e já é executada automaticamente pelo `deploy/upda
 ## Testes automatizados
 
 ```bash
-npm run test:views   # 14 telas EJS renderizadas com dados de exemplo
-npm test             # 26 verificações de rotas, sessão, autorização e banco
+npm run test:views   # 15 telas EJS renderizadas com dados de exemplo
+npm test             # 32 verificações de rotas, sessão, autorização e banco
 ```
 
 Os testes usam um pool MySQL simulado em memória — não exigem banco instalado na máquina de desenvolvimento. Eles também verificam que não sobrou sintaxe PostgreSQL no código (`$1`, `to_char`, `ON CONFLICT`, `::cast`).
@@ -270,8 +276,8 @@ Os testes usam um pool MySQL simulado em memória — não exigem banco instalad
 Saída atual:
 
 ```text
-26/26 verificacoes passaram
-14 telas renderizadas sem erro
+32/32 verificacoes passaram
+15 telas renderizadas sem erro
 ```
 
 ---

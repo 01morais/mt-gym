@@ -1,0 +1,110 @@
+<%- include('../partials/head', { titulo: 'Matricular aluno' }) %>
+<%- include('../partials/header', { menu: 'alunos' }) %>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Secretaria</span>
+      <h1>Matricular aluno</h1>
+      <div class="sub">Cria o acesso do aluno, define o plano e inscreve nas turmas escolhidas.</div>
+    </div>
+    <a class="btn btn-ghost" href="/admin">&larr; Voltar aos alunos</a>
+  </div>
+
+  <% if (aviso) { %><div class="alert info"><%= aviso %></div><% } %>
+  <% if (erro) { %><div class="alert error"><%= erro %></div><% } %>
+
+  <form action="/admin/alunos" method="post" autocomplete="off">
+    <section class="grid grid-2">
+      <div class="card">
+        <h2>Dados do aluno</h2>
+        <p class="hint">O e-mail e a senha abaixo sao o acesso do aluno na area do cliente.</p>
+
+        <div class="field">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome" type="text" maxlength="150" required placeholder="Ex.: Ana Souza Lima" />
+        </div>
+
+        <div class="grid grid-2" style="gap:12px;">
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" maxlength="255" required placeholder="aluno@exemplo.com" />
+          </div>
+          <div class="field">
+            <label for="senha">Senha inicial</label>
+            <input id="senha" name="senha" type="text" minlength="6" maxlength="72" required value="academia123" />
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="gap:12px;">
+          <div class="field">
+            <label for="telefone">Telefone (opcional)</label>
+            <input id="telefone" name="telefone" type="text" maxlength="30" placeholder="(11) 99999-0000" />
+          </div>
+          <div class="field">
+            <label for="matricula">Matricula (opcional)</label>
+            <input id="matricula" name="matricula" type="text" maxlength="40" placeholder="Gerada automaticamente" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Plano e ficha</h2>
+        <p class="hint">O plano aparece no painel do aluno. A ficha padrao pode ser gerada agora.</p>
+
+        <div class="field">
+          <label for="plano_id">Plano</label>
+          <select id="plano_id" name="plano_id">
+            <option value="">Sem plano definido</option>
+            <% planos.forEach(function (p) { %>
+              <option value="<%= p.id %>"><%= p.nome %> · R$ <%= p.valor_mensal.toFixed(2).replace('.', ',') %>/mes</option>
+            <% }) %>
+          </select>
+        </div>
+
+        <label class="toggle-row" for="gerar_treino">
+          <input id="gerar_treino" name="gerar_treino" type="checkbox" value="1" checked />
+          <span>
+            <strong>Gerar ficha de treino padrao</strong>
+            <small>Full Body 4 dias, com 16 exercicios. Pode ser ajustada depois.</small>
+          </span>
+        </label>
+
+        <div class="soft-card" style="margin-top:16px;">
+          <h3>Como funciona</h3>
+          <p>O aluno recebe acesso imediato. A matricula segue o padrao ANO-0000 e as turmas respeitam a capacidade maxima.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>Turmas</h2>
+      <p class="hint">Selecione uma ou mais turmas. Turmas lotadas ficam bloqueadas.</p>
+
+      <% if (turmas.length === 0) { %>
+        <p class="empty">Nenhuma turma cadastrada. Cadastre a grade antes de matricular.</p>
+      <% } else { %>
+        <div class="pick-list">
+          <% turmas.forEach(function (t) { %>
+            <% var lotada = t.inscritos >= t.capacidade; %>
+            <label class="pick-row <%= lotada ? 'is-full' : '' %>">
+              <input type="checkbox" name="turmas" value="<%= t.id %>" <%= lotada ? 'disabled' : '' %> />
+              <span class="pick-main">
+                <strong><%= t.modalidade %></strong>
+                <small><%= t.dia_nome %> · <%= t.hora_inicio %> - <%= t.hora_fim %> · <%= t.professor %></small>
+              </span>
+              <span class="tag <%= lotada ? 'no' : 'ok' %>"><%= t.inscritos %>/<%= t.capacidade %></span>
+            </label>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="/admin">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Confirmar matricula</button>
+    </div>
+  </form>
+</main>
+
+<%- include('../partials/foot') %>

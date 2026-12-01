@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const { query, getConnection } = require('../db');
 const { requireAdmin } = require('../auth');
 const { DIAS } = require('./app.routes');
@@ -9,6 +10,82 @@ const { TREINO_MODELO } = require('../treino-modelo');
 const router = express.Router();
 
 router.use(requireAdmin);
+
+// ---------- helpers de matricula ----------
+
+function listaIds(valor) {
+  if (valor === undefined || valor === null || valor === '') return [];
+  const bruto = Array.isArray(valor) ? valor : [valor];
+  const vistos = new Set();
+  for (const item of bruto) {
+    const n = Number(item);
+    if (Number.isInteger(n) && n > 0) vistos.add(n);
+  }
+  return [...vistos];
+}
+
+async function gerarMatricula(conexao) {
+  const ano = new Date().getFullYear();
+  const [rows] = await conexao.execute(
+    `SELECT matricula
+       FROM alunos
+      WHERE matricula LIKE ?
+      ORDER BY CAST(SUBSTRING_INDEX(matricula, '-', -1) AS UNSIGNED) DESC
+      LIMIT 1`,
+    [`${ano}-%`]
+  );
+
+  let sequencia = 1;
+  if (rows[0] && rows[0].matricula) {
+    const partes = String(rows[0].matricula).split('-');
+    const numero = Number(partes[partes.length - 1]);
+    if (Number.isInteger(numero) && numero >= 0) sequencia = numero + 1;
+  }
+
+  return `${ano}-${String(sequencia).padStart(4, '0')}`;
+}
+
+async function criarTreinoPadrao(conexao, alunoId) {
+  const [existente] = await conexao.execute(
+    'SELECT id FROM treinos WHERE aluno_id = ? AND ativo = 1 LIMIT 1',
+    [alunoId]
+  );
+  if (existente.length > 0) return false;
+
+  const [novo] = await conexao.execute(
+    `INSERT INTO treinos (aluno_id, nome, objetivo, nivel, observacoes)
+     VALUES (?, ?, ?, ?, ?)`,
+    [alunoId, TREINO_MODELO.nome, TREINO_MODELO.objetivo, TREINO_MODELO.nivel, TREINO_MODELO.observacoes]
+  );
+
+  const treinoId = novo && novo.insertId;
+  if (!treinoId) return true;
+
+  let ordem = 1;
+  for (const item of TREINO_MODELO.itens) {
+    await conexao.execute(
+      `INSERT INTO treino_itens (treino_id, dia, exercicio, series, repeticoes, descanso, ordem)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [treinoId, item.dia, item.exercicio, item.series, item.repeticoes, item.descanso, ordem]
+    );
+    ordem += 1;
+  }
+  return true;
+}
+
+async function turmasComVagas(conexao, ids) {
+  if (ids.length === 0) return [];
+  const marcadores = ids.map(() => '?').join(',');
+  const [rows] = await conexao.execute(
+    `SELECT t.id, t.capacidade,
+            (SELECT COUNT(*) FROM matriculas m
+              WHERE m.turma_id = t.id AND m.ativo = 1) AS inscritos
+       FROM turmas t
+      WHERE t.id IN (${marcadores})`,
+    ids
+  );
+  return rows.map((t) => ({ ...t, inscritos: Number(t.inscritos) || 0, capacidade: Number(t.capacidade) || 0 }));
+}
 
 // Lista de alunos com frequencia geral
 router.get('/', async (req, res, next) => {
@@ -63,6 +140,230 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// Formulario de matricula de novo aluno
+router.get('/alunos/novo', async (req, res, next) => {
+  try {
+    const { rows: planos } = await query(
+      'SELECT id, nome, aulas_semana, valor_mensal FROM planos ORDER BY valor_mensal, id'
+    );
+    const { rows: turmas } = await query(
+      `SELECT t.id, md.nome AS modalidade, t.professor, t.dia_semana,
+              TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio,
+              TIME_FORMAT(t.hora_fim, '%H:%i')    AS hora_fim,
+              t.capacidade,
+              (SELECT COUNT(*) FROM matriculas m
+                WHERE m.turma_id = t.id AND m.ativo = 1) AS inscritos
+         FROM turmas t
+         JOIN modalidades md ON md.id = t.modalidade_id
+        ORDER BY t.dia_semana, t.hora_inicio`
+    );
+
+    res.render('admin/aluno-novo', {
+      usuario: req.session.user,
+      planos: planos.map((p) => ({ ...p, valor_mensal: Number(p.valor_mensal) || 0 })),
+      turmas: turmas.map((t) => ({
+        ...t,
+        dia_nome: DIAS[t.dia_semana],
+        inscritos: Number(t.inscritos) || 0,
+        capacidade: Number(t.capacidade) || 0,
+      })),
+      erro: req.query.erro || null,
+      aviso: req.query.ok || null,
+      menu: 'alunos',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Cria usuario + aluno + matriculas nas turmas (e opcionalmente a ficha padrao)
+router.post('/alunos', async (req, res, next) => {
+  const conexao = await getConnection().catch(() => null);
+  let transacao = false;
+
+  const falhar = (mensagem) =>
+    res.redirect('/admin/alunos/novo?erro=' + encodeURIComponent(mensagem));
+
+  try {
+    if (!conexao) return falhar('Banco de dados indisponivel no momento.');
+
+    const nome = String(req.body.nome || '').trim().replace(/\s+/g, ' ');
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const senha = String(req.body.senha || '');
+    const telefone = String(req.body.telefone || '').trim().slice(0, 30) || null;
+    const matriculaInformada = String(req.body.matricula || '').trim().slice(0, 40);
+    const planoId = Number(req.body.plano_id) || null;
+    const turmaIds = listaIds(req.body.turmas);
+    const gerarTreino = req.body.gerar_treino === '1' || req.body.gerar_treino === 'on';
+
+    if (nome.length < 3 || nome.length > 150) {
+      return falhar('Informe o nome completo do aluno.');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+      return falhar('Informe um e-mail valido.');
+    }
+    if (senha.length < 6 || senha.length > 72) {
+      return falhar('A senha deve ter entre 6 e 72 caracteres.');
+    }
+
+    const { rows: emailExistente } = await query('SELECT id FROM usuarios WHERE email = ?', [email]);
+    if (emailExistente.length > 0) {
+      return falhar('Ja existe um usuario com este e-mail.');
+    }
+
+    if (planoId) {
+      const { rows: plano } = await query('SELECT id FROM planos WHERE id = ?', [planoId]);
+      if (plano.length === 0) return falhar('Plano selecionado nao existe.');
+    }
+
+    let matricula = matriculaInformada;
+    if (matricula) {
+      const { rows: matriculaExistente } = await query('SELECT id FROM alunos WHERE matricula = ?', [matricula]);
+      if (matriculaExistente.length > 0) return falhar('Esta matricula ja esta em uso.');
+    } else {
+      matricula = await gerarMatricula(conexao);
+    }
+
+    const turmas = await turmasComVagas(conexao, turmaIds);
+    if (turmas.length !== turmaIds.length) {
+      return falhar('Uma das turmas selecionadas nao existe.');
+    }
+    const lotadas = turmas.filter((t) => t.inscritos >= t.capacidade);
+    if (lotadas.length > 0) {
+      return falhar('Uma das turmas selecionadas ja esta lotada.');
+    }
+
+    const senhaHash = await bcrypt.hash(senha, 10);
+
+    await conexao.beginTransaction();
+    transacao = true;
+
+    const [usuario] = await conexao.execute(
+      'INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (?, ?, ?, ?)',
+      [nome, email, senhaHash, 'aluno']
+    );
+
+    const [aluno] = await conexao.execute(
+      `INSERT INTO alunos (usuario_id, plano_id, matricula, telefone, ativo)
+       VALUES (?, ?, ?, ?, 1)`,
+      [usuario.insertId, planoId, matricula, telefone]
+    );
+
+    for (const turmaId of turmaIds) {
+      await conexao.execute(
+        `INSERT INTO matriculas (aluno_id, turma_id, ativo)
+         VALUES (?, ?, 1)
+         ON DUPLICATE KEY UPDATE ativo = 1`,
+        [aluno.insertId, turmaId]
+      );
+    }
+
+    if (gerarTreino) {
+      await criarTreinoPadrao(conexao, aluno.insertId);
+    }
+
+    await conexao.commit();
+    transacao = false;
+
+    return res.redirect(
+      '/admin/alunos/' + aluno.insertId + '?ok=' +
+        encodeURIComponent('Aluno matriculado com sucesso. Matricula ' + matricula + '.')
+    );
+  } catch (err) {
+    if (transacao) await conexao.rollback().catch(() => {});
+    if (err && err.code === 'ER_DUP_ENTRY') {
+      return falhar('E-mail ou matricula ja cadastrados.');
+    }
+    return next(err);
+  } finally {
+    if (conexao) conexao.release();
+  }
+});
+
+// Atualiza plano, telefone e situacao do aluno
+router.post('/alunos/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).send('ID invalido');
+
+    const telefone = String(req.body.telefone || '').trim().slice(0, 30) || null;
+    const planoId = Number(req.body.plano_id) || null;
+    const ativo = req.body.ativo === '1' ? 1 : 0;
+
+    if (planoId) {
+      const { rows: plano } = await query('SELECT id FROM planos WHERE id = ?', [planoId]);
+      if (plano.length === 0) {
+        return res.redirect('/admin/alunos/' + id + '?erro=' + encodeURIComponent('Plano inexistente.'));
+      }
+    }
+
+    await query(
+      'UPDATE alunos SET telefone = ?, plano_id = ?, ativo = ? WHERE id = ?',
+      [telefone, planoId, ativo, id]
+    );
+
+    return res.redirect('/admin/alunos/' + id + '?ok=' + encodeURIComponent('Dados do aluno atualizados.'));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Atualiza as turmas em que o aluno esta matriculado
+router.post('/alunos/:id/turmas', async (req, res, next) => {
+  const conexao = await getConnection().catch(() => null);
+  let transacao = false;
+
+  try {
+    const id = Number(req.params.id);
+    if (!conexao || !Number.isInteger(id) || id <= 0) {
+      return res.status(400).send('ID invalido');
+    }
+
+    const { rows: aluno } = await query('SELECT id FROM alunos WHERE id = ?', [id]);
+    if (aluno.length === 0) return res.status(404).send('Aluno nao encontrado');
+
+    const selecionadas = listaIds(req.body.turmas);
+    const { rows: atuais } = await query(
+      'SELECT turma_id FROM matriculas WHERE aluno_id = ? AND ativo = 1',
+      [id]
+    );
+    const atuaisIds = new Set(atuais.map((m) => Number(m.turma_id)));
+    const novas = selecionadas.filter((turmaId) => !atuaisIds.has(turmaId));
+
+    const turmas = await turmasComVagas(conexao, novas);
+    if (turmas.length !== novas.length) {
+      return res.redirect('/admin/alunos/' + id + '?erro=' + encodeURIComponent('Turma inexistente.'));
+    }
+    const lotadas = turmas.filter((t) => t.inscritos >= t.capacidade);
+    if (lotadas.length > 0) {
+      return res.redirect('/admin/alunos/' + id + '?erro=' + encodeURIComponent('Turma lotada.'));
+    }
+
+    await conexao.beginTransaction();
+    transacao = true;
+
+    await conexao.execute('UPDATE matriculas SET ativo = 0 WHERE aluno_id = ?', [id]);
+    for (const turmaId of selecionadas) {
+      await conexao.execute(
+        `INSERT INTO matriculas (aluno_id, turma_id, ativo)
+         VALUES (?, ?, 1)
+         ON DUPLICATE KEY UPDATE ativo = 1`,
+        [id, turmaId]
+      );
+    }
+
+    await conexao.commit();
+    transacao = false;
+
+    return res.redirect('/admin/alunos/' + id + '?ok=' + encodeURIComponent('Turmas atualizadas.'));
+  } catch (err) {
+    if (transacao) await conexao.rollback().catch(() => {});
+    return next(err);
+  } finally {
+    if (conexao) conexao.release();
+  }
+});
+
 // Detalhe de um aluno
 router.get('/alunos/:id', async (req, res, next) => {
   try {
@@ -70,7 +371,7 @@ router.get('/alunos/:id', async (req, res, next) => {
     if (!Number.isInteger(id)) return res.status(400).send('ID invalido');
 
     const { rows } = await query(
-      `SELECT al.id, al.matricula, al.telefone, al.ativo,
+      `SELECT al.id, al.matricula, al.telefone, al.ativo, al.plano_id,
               u.nome, u.email,
               pl.nome AS plano, pl.aulas_semana
          FROM alunos al
@@ -103,6 +404,28 @@ router.get('/alunos/:id', async (req, res, next) => {
     const presentes = registros.filter((h) => h.presente).length;
     const percentual = total ? Math.round((presentes / total) * 1000) / 10 : 0;
 
+    const { rows: planos } = await query(
+      'SELECT id, nome, aulas_semana, valor_mensal FROM planos ORDER BY valor_mensal, id'
+    );
+    const { rows: turmas } = await query(
+      `SELECT t.id, md.nome AS modalidade, t.professor, t.dia_semana,
+              TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio,
+              TIME_FORMAT(t.hora_fim, '%H:%i')    AS hora_fim,
+              t.capacidade,
+              (SELECT COUNT(*) FROM matriculas m
+                WHERE m.turma_id = t.id AND m.ativo = 1) AS inscritos,
+              EXISTS(SELECT 1 FROM matriculas m
+                      WHERE m.aluno_id = ? AND m.turma_id = t.id AND m.ativo = 1) AS matriculado
+         FROM turmas t
+         JOIN modalidades md ON md.id = t.modalidade_id
+        ORDER BY t.dia_semana, t.hora_inicio`,
+      [id]
+    );
+    const { rows: treinoAtivo } = await query(
+      'SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ? AND ativo = 1',
+      [id]
+    );
+
     res.render('admin/aluno', {
       usuario: req.session.user,
       aluno,
@@ -110,6 +433,17 @@ router.get('/alunos/:id', async (req, res, next) => {
       percentual,
       presentes,
       total,
+      planos: planos.map((p) => ({ ...p, valor_mensal: Number(p.valor_mensal) || 0 })),
+      turmas: turmas.map((t) => ({
+        ...t,
+        dia_nome: DIAS[t.dia_semana],
+        inscritos: Number(t.inscritos) || 0,
+        capacidade: Number(t.capacidade) || 0,
+        matriculado: Boolean(t.matriculado),
+      })),
+      temTreino: Number(treinoAtivo[0] && treinoAtivo[0].n) > 0,
+      aviso: req.query.ok || null,
+      erro: req.query.erro || null,
       menu: 'alunos',
     });
   } catch (err) {
@@ -269,41 +603,34 @@ router.get('/treinos', async (req, res, next) => {
 
 router.post('/treinos/:id/gerar', async (req, res, next) => {
   const conexao = await getConnection().catch(() => null);
+  let transacao = false;
   try {
     const alunoId = Number(req.params.id);
     if (!conexao || !Number.isInteger(alunoId) || alunoId <= 0) {
       return res.redirect('/admin/treinos?erro=' + encodeURIComponent('Aluno invalido.'));
     }
 
-    const { rows } = await query(
-      'SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ? AND ativo = 1',
-      [alunoId]
-    );
-    if (Number(rows[0] && rows[0].n) > 0) {
-      return res.redirect('/admin/treinos?erro=' + encodeURIComponent('Este aluno ja possui um plano ativo.'));
+    const { rows: aluno } = await query('SELECT id FROM alunos WHERE id = ?', [alunoId]);
+    if (aluno.length === 0) {
+      return res.redirect('/admin/treinos?erro=' + encodeURIComponent('Aluno nao encontrado.'));
     }
 
     await conexao.beginTransaction();
-    const [resultado] = await conexao.execute(
-      `INSERT INTO treinos (aluno_id, nome, objetivo, nivel, observacoes)
-       VALUES (?, ?, ?, ?, ?)`,
-      [alunoId, TREINO_MODELO.nome, TREINO_MODELO.objetivo, TREINO_MODELO.nivel, TREINO_MODELO.observacoes]
-    );
+    transacao = true;
 
-    let ordem = 1;
-    for (const item of TREINO_MODELO.itens) {
-      await conexao.execute(
-        `INSERT INTO treino_itens (treino_id, dia, exercicio, series, repeticoes, descanso, ordem)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [resultado.insertId, item.dia, item.exercicio, item.series, item.repeticoes, item.descanso, ordem]
-      );
-      ordem += 1;
+    const criado = await criarTreinoPadrao(conexao, alunoId);
+    if (!criado) {
+      await conexao.rollback();
+      transacao = false;
+      return res.redirect('/admin/treinos?erro=' + encodeURIComponent('Este aluno ja possui um plano ativo.'));
     }
+
     await conexao.commit();
+    transacao = false;
 
     return res.redirect('/admin/treinos?ok=' + encodeURIComponent('Plano de treino gerado.'));
   } catch (err) {
-    if (conexao) await conexao.rollback().catch(() => {});
+    if (transacao) await conexao.rollback().catch(() => {});
     return next(err);
   } finally {
     if (conexao) conexao.release();

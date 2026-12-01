@@ -8,8 +8,14 @@
       <h1><%= aluno.nome %></h1>
       <div class="sub"><%= aluno.email %> · matricula <%= aluno.matricula %><%= aluno.telefone ? ' · ' + aluno.telefone : '' %></div>
     </div>
-    <a class="btn" href="/admin">&larr; Voltar</a>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/admin">&larr; Voltar</a>
+      <a class="btn btn-primary" href="/admin/alunos/novo">Matricular outro</a>
+    </div>
   </div>
+
+  <% if (aviso) { %><div class="alert info"><%= aviso %></div><% } %>
+  <% if (erro) { %><div class="alert error"><%= erro %></div><% } %>
 
   <section class="grid grid-4" style="margin-bottom:16px;">
     <div class="card stat">
@@ -30,6 +36,79 @@
       <div class="value" style="font-size:22px;"><%= aluno.plano || '-' %></div>
       <div class="delta"><%= aluno.aulas_semana || 0 %> aulas por semana</div>
     </div>
+  </section>
+
+  <section class="grid grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <h2>Dados e plano</h2>
+      <form action="/admin/alunos/<%= aluno.id %>" method="post">
+        <div class="grid grid-2" style="gap:12px;">
+          <div class="field">
+            <label for="plano_id">Plano</label>
+            <select id="plano_id" name="plano_id">
+              <option value="">Sem plano definido</option>
+              <% planos.forEach(function (p) { %>
+                <option value="<%= p.id %>" <%= Number(aluno.plano_id) === p.id ? 'selected' : '' %>><%= p.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ativo">Situacao</label>
+            <select id="ativo" name="ativo">
+              <option value="1" <%= aluno.ativo ? 'selected' : '' %>>Ativo</option>
+              <option value="0" <%= !aluno.ativo ? 'selected' : '' %>>Inativo</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="telefone">Telefone</label>
+          <input id="telefone" name="telefone" type="text" maxlength="30" value="<%= aluno.telefone || '' %>" placeholder="(11) 99999-0000" />
+        </div>
+        <button class="btn btn-primary" type="submit">Salvar dados</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Ficha de treino</h2>
+      <% if (temTreino) { %>
+        <p class="hint">Este aluno ja possui uma ficha ativa com os exercicios do modelo Full Body.</p>
+        <p><span class="tag ok">Plano ativo</span></p>
+        <a class="btn btn-ghost" href="/admin/treinos">Ver planos de treino</a>
+      <% } else { %>
+        <p class="hint">Nenhuma ficha ativa. Gere o modelo padrao para liberar "Meu treino" no painel do aluno.</p>
+        <form action="/admin/treinos/<%= aluno.id %>/gerar" method="post">
+          <button class="btn btn-primary" type="submit">Gerar ficha padrao</button>
+        </form>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px;">
+    <h2>Turmas matriculadas</h2>
+    <p class="hint">Marque as turmas do aluno. Desmarcar cancela a matricula na turma.</p>
+
+    <% if (turmas.length === 0) { %>
+      <p class="empty">Nenhuma turma cadastrada.</p>
+    <% } else { %>
+      <form action="/admin/alunos/<%= aluno.id %>/turmas" method="post">
+        <div class="pick-list">
+          <% turmas.forEach(function (t) { %>
+            <% var lotada = t.inscritos >= t.capacidade && !t.matriculado; %>
+            <label class="pick-row <%= lotada ? 'is-full' : '' %>">
+              <input type="checkbox" name="turmas" value="<%= t.id %>" <%= t.matriculado ? 'checked' : '' %> <%= lotada ? 'disabled' : '' %> />
+              <span class="pick-main">
+                <strong><%= t.modalidade %></strong>
+                <small><%= t.dia_nome %> · <%= t.hora_inicio %> - <%= t.hora_fim %> · <%= t.professor %></small>
+              </span>
+              <span class="tag <%= lotada ? 'no' : 'ok' %>"><%= t.inscritos %>/<%= t.capacidade %></span>
+            </label>
+          <% }) %>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Salvar turmas</button>
+        </div>
+      </form>
+    <% } %>
   </section>
 
   <section class="card">

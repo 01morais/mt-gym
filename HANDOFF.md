@@ -124,15 +124,18 @@ sudo ufw status verbose
 - Navegação atualizada e layout responsivo.
 
 ### Área administrativa
+- `/admin/alunos/novo`: matrícula completa — cria usuário (bcrypt), gera matrícula `ANO-0000`, vincula plano, inscreve em turmas com validação de vagas e gera a ficha padrão opcionalmente.
+- `/admin/alunos/:id`: edição de plano, telefone, situação (ativo/inativo) e turmas do aluno.
 - `/admin/treinos`: situação das fichas e geração do plano padrão (16 exercícios em 4 dias).
 - Moderação do mural.
 - Menu com atalho para Treinos e Mural.
 
 ### Backend
 - Novas rotas: `public.routes.js`, `social.routes.js`, `treino.routes.js`.
+- Matrícula administrativa: `POST /admin/alunos`, `POST /admin/alunos/:id`, `POST /admin/alunos/:id/turmas` (transação com rollback e checagem de duplicidade).
 - Upload com `multer` (JPG/PNG/WEBP/GIF, 6 MB, nome aleatório, SVG bloqueado).
 - Tabelas novas: `postagens`, `post_curtidas`, `post_comentarios`, `treinos`, `treino_itens`.
-- Testes: **26/26** verificações e **14 telas** renderizadas.
+- Testes: **32/32** verificações e **15 telas** renderizadas.
 
 ---
 
@@ -301,6 +304,7 @@ O Nginx já está configurado com `client_max_body_size 10m;`.
 | Baixa | Tela de edição da ficha de treino pelo admin |
 | Baixa | Aprovação de postagens antes de aparecerem no mural |
 | Baixa | Paginação do mural e histórico |
+| Baixa | Envio de e-mail de boas-vindas ao matricular (hoje a senha inicial é combinada no balcão) |
 
 ### Alinhar o systemd (aplicado em 01/12/2026)
 
